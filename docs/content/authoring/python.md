@@ -43,7 +43,7 @@ runtime = "python"
 module = "shout"
 ```
 
-lsdocs runs it as `python -m shout` in the site directory (set
+lsdocs runs it as `python -m shout` in the project directory (set
 `LSDOCS_PYTHON` to use another interpreter).
 
 ## Handlers
@@ -58,7 +58,8 @@ lsdocs runs it as `python -m shout` in the site directory (set
 
 Handlers may be `async def`; coroutines share one event loop. Handlers run
 one at a time unless `Plugin("x", "1.0", max_concurrency=8)` lets more
-overlap. The context has `ctx.site`, and sends logs, progress and
+overlap. The context has `ctx.project` (directory and source files) and
+`ctx.site` (title and base URL), and sends logs, progress and
 diagnostics.
 
 A plugin's settings are files it reads from the site's `.config/`

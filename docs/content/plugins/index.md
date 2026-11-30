@@ -132,7 +132,7 @@ pkg.name` places a generated one in a page, and `` :py:func:`name` ``
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required) | Packages (directories) and modules (`.py`, `.pyi`) to document, relative to the site directory. |
+| `paths` | (required) | Packages (directories) and modules (`.py`, `.pyi`) to document, relative to the project directory. |
 | `output` | `"api/py"` | Where the pages go, under the source directory. |
 | `private` | `false` | Document private items too. |
 | `doc_format` | `"rst"` | The markup of docstrings: the extension of a parser (`rst`, `md`). |
@@ -155,7 +155,7 @@ brings the `js` domain (`js:function`, `js:class`, `js:interface`,
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required) | Files and directories, relative to the site directory; `{ path = "src/index.ts", module = "my-package" }` names a module. |
+| `paths` | (required) | Files and directories, relative to the project directory; `{ path = "src/index.ts", module = "my-package" }` names a module. |
 | `output` | `"api/js"` | Where the pages go. |
 
 It takes the other settings of `apidoc-python` too (`private`,
@@ -188,9 +188,9 @@ are re-exported. It brings the `rs` domain (`rs:function`,
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `crates` | (required) | Crates, relative to the site directory: a crate's directory (or `Cargo.toml`), a JSON file rustdoc wrote, or `{ path, package, features, all_features, no_default_features }`. |
+| `crates` | (required) | Crates, relative to the project directory: a crate's directory (or `Cargo.toml`), a JSON file rustdoc wrote, or `{ path, package, features, all_features, no_default_features }`. |
 | `toolchain` | `"nightly-2026-11-14"` | The toolchain cargo runs with (`cargo +<toolchain>`); `""` for cargo as found. |
-| `target_dir` | cargo's | Where cargo builds, relative to the site directory. |
+| `target_dir` | cargo's | Where cargo builds, relative to the project directory. |
 | `output` | `"api/rs"` | Where the pages go. |
 
 It takes the other settings of `apidoc-python` too (`private` passes
@@ -227,7 +227,7 @@ They bring Sphinx's `c` and `cpp` domains: `c:function`, `c:struct`,
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required) | Headers and directories, relative to the site directory; a directory is also an include directory. `{ path = "include/lib.h", module = "lib" }` names a module. |
+| `paths` | (required) | Headers and directories, relative to the project directory; a directory is also an include directory. `{ path = "include/lib.h", module = "lib" }` names a module. |
 | `args` | `[]` | Compiler arguments, after `-x c -std=c17` or `-x c++ -std=c++20`: `["-Ithird_party", "-DLIB_API=", "-std=c++17"]`. |
 | `output` | `"api/c"`, `"api/cpp"` | Where the pages go. |
 
@@ -302,9 +302,9 @@ Writes each page as HTML with a theme, the theme's assets, and
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `theme` | `"default"` | A built-in theme (`default` or `plain`), else a theme directory, relative to the site directory. |
+| `theme` | `"default"` | A built-in theme (`default` or `plain`), else a theme directory, relative to the project directory. |
 | `theme_settings` | none | The theme's settings: `theme_settings = { footer = "..." }`. Each must be one the theme declares, of the kind of its default. |
-| `overrides` | none | A directory, relative to the site directory, whose `templates/` and `assets/` replace or add to the theme's, file by file. |
+| `overrides` | none | A directory, relative to the project directory, whose `templates/` and `assets/` replace or add to the theme's, file by file. |
 | `heading_anchors` | `true` | Add a `#` link to each heading with an id. |
 | `sitemap` | `true` | Write `sitemap.xml`. |
 

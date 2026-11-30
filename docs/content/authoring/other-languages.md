@@ -18,7 +18,7 @@ small codec of your own) and four things:
    version, your plugin's name and version, and its capabilities:
 
    ```json
-   {"protocol_version": "1.0-rc.0",
+   {"protocol_version": "1.0-rc.1",
     "plugin": {"name": "txt-parser", "version": "1.0.0"},
     "capabilities": {"parse": {"extensions": ["txt"]}}}
    ```

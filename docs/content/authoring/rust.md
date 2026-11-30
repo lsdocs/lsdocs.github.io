@@ -78,8 +78,10 @@ command = ["target/release/shout"]
   implement `render_all` (`render/transform/all`) to add files no single
   page makes, such as a sitemap.
 
-The `Context` gives the site (`ctx.site()`), where settings are
-(`ctx.config()`: the `.config/` directory and the plugin's name) and the
+The `Context` gives the project (`ctx.project()`: its directory and
+source files), the site (`ctx.site()`: title and base URL), where
+settings are (`ctx.config()`: the `.config/` directory and the plugin's
+name) and the
 plugin's settings (`ctx.settings()`), and sends logs (`ctx.info(...)`),
 progress and diagnostics to lsdocs while a request runs.
 
