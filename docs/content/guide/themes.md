@@ -29,7 +29,7 @@ Two themes are built in:
   table of contents as a drop-down menu. It has no scripts and no
   settings.
 
-Any other value is a **theme directory**, relative to the site directory
+Any other value is a **theme directory**, relative to the project directory
 (see [Writing a theme](#writing-a-theme)).
 
 ### Browser support

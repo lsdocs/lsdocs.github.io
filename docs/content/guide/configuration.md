@@ -4,8 +4,8 @@ nav_order: 2
 
 # Configuration
 
-A site is configured by `lsdocs.toml`. Paths in it are relative to the
-directory it is in, the **site directory**. Unknown keys are errors, so
+A project is configured by `lsdocs.toml`. Paths in it are relative to the
+directory it is in, the **project directory**. Unknown keys are errors, so
 typos are caught.
 
 ```toml
@@ -73,7 +73,7 @@ the first renderer renders the site.
 | `files` | Glob patterns limiting which source files the plugin handles, relative to the source directory: `["api/**"]`. |
 
 Each entry has exactly one of `builtin`, `command` and `runtime`. Plugins
-run as programs start in the site directory. `LSDOCS_PYTHON` and
+run as programs start in the project directory. `LSDOCS_PYTHON` and
 `LSDOCS_NODE` name the interpreters for the `python` and `node` runtimes.
 
 ## Plugin settings
@@ -94,4 +94,4 @@ parser-rst reads docutils' `docutils.conf` there instead (see
 [Built-in plugins](../plugins/index.md#parser-rst)). Plugins read their
 settings when they start; a change to a settings file is a change of
 settings (cached results are not reused, and `lsdocs serve` restarts the
-plugins). Paths in settings are relative to the site directory.
+plugins). Paths in settings are relative to the project directory.

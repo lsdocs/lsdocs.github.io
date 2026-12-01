@@ -16,7 +16,7 @@ with JSON Schemas for every message in `schema/` (also served here, under
 
 ## Version
 
-The protocol is at **`1.0-rc.0`**, a release candidate. A release
+The protocol is at **`1.0-rc.1`**, a release candidate. A release
 candidate must match exactly, so plugins built against it are rebuilt for
 the next candidate and for 1.0. From 1.0 on, plugins and lsdocs work
 together when their major versions match: within a major version,
@@ -26,7 +26,7 @@ changes only add fields and features older peers can ignore.
 
 | Method | From | Purpose |
 |---|---|---|
-| `initialize` | lsdocs | Starts the session: the site and where its `.config/` is in; protocol version, capabilities and the settings files read out. |
+| `initialize` | lsdocs | Starts the session: the project, the site and where its `.config/` is in; protocol version, capabilities and the settings files read out. |
 | `initialized` | lsdocs | Notification: phase requests follow. |
 | `parse` | lsdocs | A file's path and text in, a document out. |
 | `parse/transform/each` | lsdocs | A document in, any data read from it out; the document is not changed. |
@@ -34,7 +34,7 @@ changes only add fields and features older peers can ignore.
 | `render/transform/each` | lsdocs | A document in, the transformed document out. |
 | `render` | lsdocs | A document in, the output bytes out. |
 | `render/transform/all` | lsdocs | The rendered pages in, files no single page makes out (a sitemap). |
-| `host/parse` | plugin | Text and a file extension in, the document lsdocs' parser for it makes out. |
+| `host/parse` | plugin | Text and a file extension in (optionally a parser's name, a fragment context and where the text comes from), the document or fragment that parser makes out. |
 | `shutdown`, `exit` | lsdocs | Ends the session. |
 | `log`, `progress`, `diagnostics` | plugin | Notifications at any time. |
 | `$/cancel` | either | Cancels a request. |

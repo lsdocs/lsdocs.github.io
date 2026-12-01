@@ -54,7 +54,8 @@ The definition may have `parse` (`{ extensions, handler }`), `read`,
 (`{ formats, handler }`) and `renderAll`. Handlers may be `async`, and
 may return just the document (or, for `render`, a string or bytes).
 `maxConcurrency` lets several requests run at once. The context has
-`ctx.site`, `ctx.config` and `ctx.settings`, and `ctx.log`, `ctx.progress` and
+`ctx.project` (directory and source files), `ctx.site` (title and base
+URL), `ctx.config` and `ctx.settings`, and `ctx.log`, `ctx.progress` and
 `ctx.diagnostic`.
 
 `configFiles: ['acme/{name}/settings.toml']` names the files the plugin

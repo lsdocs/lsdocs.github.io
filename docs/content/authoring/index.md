@@ -68,4 +68,4 @@ title, base URL, directories and file list), and the plugin says which
 files it read, so lsdocs can tell when they change. The recommended
 layout is `.config/<vendor>/<name>/`, as lsdocs' own plugins use
 `.config/lsdocs/<name>/settings.toml`. Read paths in settings relative to
-the site directory (`site.root`), not the working directory.
+the project directory (`project.root`), not the working directory.
