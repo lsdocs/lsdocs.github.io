@@ -298,11 +298,13 @@ inventory = "inventories/other.inv"
 | `timeout_secs` | `10` | How many seconds one download may take. |
 | `export` | `true` | Write this project's `objects.inv` at the root of the output. |
 
-Downloaded inventories are kept in `.lsdocs-cache/ext-ref/`. A failed
+Downloaded inventories are kept in `.lsdocs-cache/ext-ref/` (`--no-cache`
+does not bypass them: delete the directory to download again). A failed
 download falls back to the copy kept there, else to no inventory, with a
-warning; it never fails a build.
+warning; it never fails a build, unless `-W` is given.
 
-**References.** Besides `ref`, `doc` and `term`, ext-ref declares every
+**References.** Besides `std:ref`, `std:doc` and `std:term` (the short
+`ref`, `doc` and `term` are sphinx-addons'), ext-ref declares every
 role of each domain its inventories hold (`py:func`, `cpp:class`,
 `c:macro`, ...), in reStructuredText and Markdown alike. A role Sphinx
 knows takes the object types Sphinx gives it (`py:class` takes classes
