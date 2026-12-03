@@ -38,6 +38,12 @@ fail. `--config` points at another configuration file, and
 `--output-dir`, `--source-dir` and `--base-url` override the
 configuration.
 
+A reference to something nothing defines (`` :ref:`nowhere` ``, a
+`py:func` no plugin or inventory knows) is a `missing-reference`
+warning; warnings do not fail the build unless `-W`
+(`--fail-on-warning`) is given, which fails it after building
+everything.
+
 Results are cached in `.lsdocs-cache/` next to the configuration, so
 rebuilding unchanged pages is quick. `--no-cache` skips the cache.
 

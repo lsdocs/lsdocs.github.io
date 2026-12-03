@@ -9,6 +9,10 @@ directory it is in, the **project directory**. Unknown keys are errors, so
 typos are caught.
 
 ```toml
+[project]
+name = "My Project"
+version = "2.1"
+
 [site]
 title = "My Docs"
 base_url = "https://example.com/docs/"
@@ -33,6 +37,16 @@ with the plugins' settings in files of their own beside it (see
 # .config/lsdocs/html/settings.toml
 heading_anchors = false
 ```
+
+## `[project]`
+
+What the project documents. Plugins are told both; ext-ref writes them
+into the project's inventory (see [ext-ref](../plugins/index.md#ext-ref)).
+
+| Key | Meaning |
+|---|---|
+| `name` | The project's name. |
+| `version` | The version it documents, `"2.1"`. The environment variable `LSDOCS_VERSION` overrides it (a release tag in CI, say). |
 
 ## `[site]`
 
