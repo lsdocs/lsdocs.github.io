@@ -93,10 +93,10 @@ makes.
 | `highlight_language` | none | The language of code blocks that name none. |
 | `show_authors` | `false` | Show `sectionauthor` and `codeauthor`. |
 | `manpages_url` | none | Where `manpage` links: `"https://man.example/{page}.{section}"`. |
-| `extlinks` | `{}` | Roles that make links: `{ issue = { url = "https://github.com/o/r/issues/%s", caption = "#%s" } }`. |
 | `toctree_nav` | `true` | Make toctrees the navigation (through `nav_children`). |
 
-Domains (`py:function` and the like) are not supported yet.
+Domains (`py:function` and the like) are not supported yet. Link
+shortcuts (Sphinx's `extlinks`) are [ext-links](#ext-links)'.
 
 ## extras
 
@@ -273,6 +273,72 @@ empty links, and can list the pages linking to each page.
 | `check` | `true` | Report links to missing files and anchors. |
 | `backlinks` | `false` | Add a list of the pages linking here to each page. |
 | `backlinks_title` | `"Pages linking here"` | The heading of that list. |
+
+## ext-ref
+
+Links references to other projects' objects and labels through their
+Sphinx inventories (`objects.inv`, version 2, which Sphinx has written
+since 1.0), as Sphinx's intersphinx does, and writes this project's own
+`objects.inv` so other projects can link to it.
+
+```toml
+# .config/lsdocs/refs/settings.toml
+[sphinx-inventories.python]
+url = "https://docs.python.org/3/"
+
+[sphinx-inventories.other]
+url = "https://other.example/docs/"
+inventory = "inventories/other.inv"
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `sphinx-inventories` | `{}` | The inventories, by name, tried in the order written: `url` is where the entries' paths start; `inventory`, where the inventory is if not `<url>/objects.inv` (a URL, or a path relative to the project directory). |
+| `refresh_days` | `5` | How many days a downloaded inventory is used before it is downloaded again. |
+| `timeout_secs` | `10` | How many seconds one download may take. |
+| `export` | `true` | Write this project's `objects.inv` at the root of the output. |
+
+Downloaded inventories are kept in `.lsdocs-cache/ext-ref/`. A failed
+download falls back to the copy kept there, else to no inventory, with a
+warning; it never fails a build.
+
+**References.** Besides `ref`, `doc` and `term`, ext-ref declares every
+role of each domain its inventories hold (`py:func`, `cpp:class`,
+`c:macro`, ...), in reStructuredText and Markdown alike. A role Sphinx
+knows takes the object types Sphinx gives it (`py:class` takes classes
+and exceptions); any other matches an entry of its domain by name.
+`` :py:func:`~pkg.mod.f` `` shows `f()`, and an untitled `` :ref:`label` ``
+shows the label's title from the inventory.
+
+**Order.** List ext-ref after the plugins that resolve references within
+the project (sphinx-addons, the apidoc plugins) and after transform-links:
+it gets what they leave. A reference nothing resolves is reported as a
+`missing-reference` warning (see [Build](../guide/getting-started.md#build)).
+
+**Export.** The `objects.inv` it writes lists each object and label at
+its page and anchor, and each page as a `doc`. Its project name and
+version are `name` and `version` in `lsdocs.toml`'s
+[`[project]`](../guide/configuration.md#project).
+
+## ext-links
+
+Roles that make links from URL templates, as Sphinx's `extlinks`. Each
+link in the settings is a role:
+
+```toml
+# .config/lsdocs/extlinks/settings.toml
+[links.issue]
+url = "https://github.com/o/r/issues/%s"
+caption = "#%s"
+```
+
+`` :issue:`12` `` (in Markdown, `` {issue}`12` ``) links to
+`https://github.com/o/r/issues/12` and shows `#12`;
+`` :issue:`this one <12>` `` shows `this one`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `links` | `{}` | The links, by role name: `url` (required) has `%s` where the role's text goes; `caption`, the text shown, the same way (the URL if unset). |
 
 ## transform-nav
 
