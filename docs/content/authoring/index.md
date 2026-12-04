@@ -5,15 +5,21 @@ nav_order: 3
 
 # Writing plugins
 
-A plugin takes part in one or more phases of a build:
+A build has two phases, **parse** and **render**, and each has transform
+hooks that run on one document at a time (`each`) or once with every
+document (`all`). A plugin takes part in any of them:
 
-- A **parser** turns a source file into a document tree. It handles files
-  by extension.
-- A **transformer** rewrites document trees. It may first **collect**
-  data from every document (headings for an index, titles for links),
-  then **apply** its change to each document with everything collected.
-- A **renderer** turns each document into an output file, and may write
-  site-wide files, such as a sitemap, once every page is rendered.
+- A **parser** turns a source file into a document tree (the parse
+  phase). It handles files by extension.
+- A **renderer** turns each document into an output file (the render
+  phase).
+- A **transformer** uses the hooks. After parsing, it may **read** every
+  document (headings for an index, titles for links) and then see
+  everything it read at once, which may add generated pages. Before
+  rendering, it **applies** its change to each document with everything
+  it read. Transformers run one at a time, in the order configured.
+- After rendering, any plugin may write files no single page makes, such
+  as a sitemap or an inventory.
 
 Plugins written as programs talk to lsdocs over their standard input and
 output (or a pipe) with MessagePack messages. The SDKs for
