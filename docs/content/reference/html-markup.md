@@ -149,14 +149,15 @@ that id. An inline custom node (attribute `inline: true`) is a `span`, or
 its `html_tag` (`em`, `kbd`, `abbr`, ...), with the same class scheme
 (`lsd-api-kind`, `lsd-abbr`, ...) and its `title`.
 
-A block custom node with a text `content` attribute that no plugin
-handled (a directive nobody declared, say) is a `<div class="lsd-KIND">`
-holding a warning admonition, then its children:
+A directive no plugin handled and its parser did not parse (an unknown
+one, which lsdocs also reports with an `unhandled-directive` warning) is
+a `<div class="lsd-directive" data-name="NAME">` holding a warning
+admonition, then any children:
 
 ```html
-<div class="lsd-KIND">
+<div class="lsd-directive" data-name="NAME">
 <div class="lsd-admonition" data-kind="warning">
-<p class="lsd-admonition-title">Unknown doc tree node "KIND"</p>
+<p class="lsd-admonition-title">Unknown directive "NAME"</p>
 <lsd-copy><figure class="lsd-code" data-language="json">
 <figcaption class="lsd-code-title">argument</figcaption>...</figure></lsd-copy>
 <lsd-copy><figure class="lsd-code" data-language="json">
@@ -167,7 +168,8 @@ holding a warning admonition, then its children:
 </div>
 ```
 
-The code blocks hold the node's `argument` and `options` as JSON (each
-only when set) and its `content` as written.
+The code blocks hold the directive's `argument` and `options` as JSON
+(each only when set) and its `content` as written. A role no plugin
+handled is its text.
 
 Raw HTML nodes are written as they are.
