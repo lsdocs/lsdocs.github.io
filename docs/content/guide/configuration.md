@@ -74,8 +74,9 @@ The HTML theme is not chosen here but in render-html's settings
 ## `[[plugins]]`
 
 Each entry adds a plugin. **Order matters**: the first parser that takes
-a file's extension parses it, transformers run in the order listed, and
-the first renderer renders the site.
+a file's extension parses it, the first renderer renders the site, and
+plugins' hooks run in the order listed except where what they read and
+write needs another (`lsdocs build --graph` prints the order).
 
 | Key | Meaning |
 |---|---|
@@ -85,10 +86,30 @@ the first renderer renders the site.
 | `runtime` | `"python"` with `module` (run as `python -m <module>`), or `"node"` with `entry` (run as `node <entry>`). |
 | `transport` | `"stdio"` (the default) or `"pipe"`, for plugins run as programs. |
 | `files` | Glob patterns limiting which source files the plugin handles, relative to the source directory: `["api/**"]`. |
+| `overrides` | Definitions of earlier plugins this one replaces: `[{ directive = "note" }, { role = "ref" }, { node = "custom:x" }]`. |
 
 Each entry has exactly one of `builtin`, `command` and `runtime`. Plugins
 run as programs start in the project directory. `LSDOCS_PYTHON` and
 `LSDOCS_NODE` name the interpreters for the `python` and `node` runtimes.
+
+### Definitions and overrides
+
+A directive, role or node kind is defined once. A plugin that defines
+one a parser builds in (reStructuredText's `note`, say), one of
+lsdocs's own node kinds, or one an earlier plugin defines, stops the
+build with an error naming both, unless it is an **override**: the
+plugin marks the definition so itself, or its entry lists it under
+`overrides`. An override replaces the earlier definition, and lsdocs
+logs it (`extras overrides `note` (rst built-in)`). Listing it under
+`overrides` settles a clash between two plugins you cannot change.
+
+### Collections nobody reads
+
+A plugin that writes a collection no configured plugin reads gets a
+warning at startup (`<plugin> writes `<name>`, which no configured plugin
+reads; its entries are dropped`), and is told so, so it can skip the
+work. Add the plugin that reads it, or ignore the warning.
+`lsdocs shapes` lists every collection with its writers and readers.
 
 ## Plugin settings
 

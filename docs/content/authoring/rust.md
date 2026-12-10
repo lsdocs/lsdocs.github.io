@@ -5,52 +5,41 @@ nav_order: 1
 
 # Plugins in Rust
 
-The `lsdocs-plugin-sdk` crate has the traits, the document types and the
+The `lsdocs-plugin-sdk` crate has the builders, the document types and the
 protocol (its API reference: [`lsdocs_plugin_sdk`](https://lsdocs.github.io/lsdocs-plugin-sdk/),
-generated from its source). Implement `Parser`, `Transformer` or `Renderer`, put them in a
-`Plugin`, and hand it to `lsdocs_plugin_sdk::main`:
+generated from its source). Declare hooks with `Hook`, implement a
+`Parser` or `Renderer` if the plugin has one, put them in a `Plugin`, and
+hand it to `lsdocs_plugin_sdk::main`:
 
 ```rust
-use lsdocs_plugin_sdk::doctree::Node;
-use lsdocs_plugin_sdk::protocol::{RenderTransformEachParams, RenderTransformEachResult};
-use lsdocs_plugin_sdk::{Context, Plugin, PluginResult, Transformer};
+use lsdocs_plugin_sdk::doctree::{Document, Node};
+use lsdocs_plugin_sdk::protocol::Stage;
+use lsdocs_plugin_sdk::{Context, DocumentOutput, Hook, Kind, Plugin, PluginResult, Rewrite, RewriteDocument};
 
-/// Upper-cases every text node.
 struct Shout;
 
-impl Transformer for Shout {
-    fn nodes(&self) -> Vec<String> {
-        vec!["text".into()]
-    }
-
-    async fn apply(
+impl RewriteDocument for Shout {
+    async fn run(
         &self,
-        mut params: RenderTransformEachParams,
-        _ctx: &Context,
-    ) -> PluginResult<RenderTransformEachResult> {
-        shout(&mut params.document.children);
-        Ok(RenderTransformEachResult {
-            document: params.document,
-            ..RenderTransformEachResult::default()
-        })
-    }
-}
-
-fn shout(nodes: &mut [Node]) {
-    for node in nodes {
-        match node {
-            Node::Text(t) => t.value = t.value.to_uppercase(),
-            other => {
-                if let Some(children) = other.children_mut() {
-                    shout(children);
-                }
+        doc: &mut Document,
+        _out: &mut DocumentOutput<Rewrite>,
+        ctx: &Context,
+    ) -> PluginResult<()> {
+        ctx.info("shouting").await;
+        for node in &mut doc.children {
+            if let Node::Text(text) = node {
+                text.value = text.value.to_uppercase();
             }
         }
+        Ok(())
     }
 }
 
 fn main() -> std::process::ExitCode {
-    lsdocs_plugin_sdk::main(Plugin::new("shout", "0.1.0").transformer(Shout).cacheable())
+    let shout = Hook::document("shout", Stage::Decorate)
+        .reads_nodes([Kind::Text])
+        .writes_nodes([Kind::Text]);
+    lsdocs_plugin_sdk::main(Plugin::new("shout", "0.1.0").hook(shout, Shout))
 }
 ```
 
@@ -62,21 +51,118 @@ name = "shout"
 command = ["target/release/shout"]
 ```
 
-## The traits
+## Hooks
 
-- `Parser`: `extensions()` (without the dot) and `parse(params, ctx)`,
-  which gets the file's `source` path and `text` and returns a
-  `ParseResult` (the document and diagnostics).
-- `Transformer`: `nodes()` (node kinds to select; empty for every
-  document) and `apply` (`render/transform/each`). Set `const READS:
-  bool = true` and implement `read` (`parse/transform/each`) to gather
-  data first: `apply` then finds a map from each document's source to
-  what was read in `params.collected`. `conclude`
-  (`parse/transform/all`) sees all of it once and may add documents.
+`Hook::document(id, stage)` and `Hook::project(id, stage)` start a
+declaration; its builder methods say what the hook reads
+(`reads_nodes`, `reads_custom`, `reads_directive`, `reads_role`,
+`reads_metadata`, `reads(&collection)`) and writes (`writes_nodes`,
+`writes_custom`, `writes_directive`, `writes_role`, `writes_all_nodes`,
+`writes_metadata`, `writes(&collection)`, `writes_documents`), plus
+`before` and `after` rules. What it writes decides the trait its
+handler implements, so a handler that does more than its hook declares
+does not compile:
+
+| Hook | Handler | May change |
+|---|---|---|
+| `Hook::document` writing no node | `InspectDocument` | metadata, collection entries |
+| `Hook::document` writing nodes | `RewriteDocument` | the document too |
+| `Hook::project` | `RunProject` | collection entries, new documents |
+
+## Collections
+
+A `Collection<T>` is a typed handle on a collection; `T` derives
+`Shape` (and serde's traits), and the hook's declaration carries that
+shape. `out.add(&C, entry)` writes an entry; `ctx.entries(&C)` reads
+the whole collection, each entry with who wrote it (`from`), the
+document it came from (`source`) and its `value`. Another plugin reads
+the same collection with a type of its own: only the fields it names
+must be there.
+
+```rust
+use lsdocs_plugin_sdk::hooks::{
+    Collection, DocumentOutput, Hook, InspectDocument, ProjectOutput, RunProject,
+};
+use lsdocs_plugin_sdk::doctree::Document;
+use lsdocs_plugin_sdk::protocol::Stage;
+use lsdocs_plugin_sdk::{Context, Kind, Plugin, PluginResult, Shape};
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Shape)]
+struct NavEntry {
+    title: String,
+}
+
+const NAV_ENTRIES: Collection<NavEntry> = Collection::new("nav-entries");
+const NAV_TREE: Collection<Vec<String>> = Collection::new("nav-tree");
+
+struct Entries;
+
+impl InspectDocument for Entries {
+    async fn run(&self, doc: &Document, out: &mut DocumentOutput, _ctx: &Context) -> PluginResult<()> {
+        out.add(&NAV_ENTRIES, NavEntry { title: doc.title().unwrap_or_default() })
+    }
+}
+
+struct Tree;
+
+impl RunProject for Tree {
+    async fn run(&self, out: &mut ProjectOutput, ctx: &Context) -> PluginResult<()> {
+        let entries = ctx.entries(&NAV_ENTRIES)?;
+        out.add(&NAV_TREE, entries.iter().map(|e| e.value.title.clone()).collect())
+    }
+}
+
+struct Apply;
+
+impl InspectDocument for Apply {
+    async fn run(&self, _doc: &Document, out: &mut DocumentOutput, ctx: &Context) -> PluginResult<()> {
+        let tree = ctx.entries(&NAV_TREE)?;
+        out.set_metadata("nav", tree.first().map(|e| &e.value))
+    }
+}
+
+let plugin = Plugin::new("transform-nav", "1.0.0")
+    .hook(
+        Hook::document("entries", Stage::Decorate)
+            .reads_nodes([Kind::Section])
+            .reads_metadata(&["title"])
+            .writes(&NAV_ENTRIES),
+        Entries,
+    )
+    .hook(
+        Hook::project("tree", Stage::Decorate)
+            .reads(&NAV_ENTRIES)
+            .writes(&NAV_TREE),
+        Tree,
+    )
+    .hook(
+        Hook::document("apply", Stage::Decorate)
+            .reads(&NAV_TREE)
+            .writes_metadata(&["nav"]),
+        Apply,
+    );
+```
+
+`ctx.is_unread(&C)` says when no configured plugin reads a collection,
+so a hook can skip building its entries. `lsdocs shapes --rust` prints a
+`#[derive(Shape)]` type for every collection of a project, to read one
+another plugin writes.
+
+**Files.** A hook writes output files as entries of `lsdocs_plugin_sdk::FILES`
+(`{path, content}`). For content too large to send, `ctx.stash().write(path, bytes)`
+writes it to the plugin's stash directory and returns the `File` to put
+in the entry; `ctx.stash().read(&file)` reads one back.
+
+## Parsers and renderers
+
+- `Parser`: `extensions()` (without the dot), `builtins()` (the
+  directives and roles the format builds in; none by default) and
+  `parse(params, ctx)`, which gets the file's `source` path and `text`
+  and returns a `ParseResult` (the document and diagnostics).
 - `Renderer`: `formats()` and `render`, returning the output bytes and
-  their file extension. Set `const RENDERS_ALL: bool = true` and
-  implement `render_all` (`render/transform/all`) to add files no single
-  page makes, such as a sitemap.
+  their file extension. `reads()` and `writes()` name the collections it
+  reads (complete before it renders) and writes to.
 
 The `Context` gives the project (`ctx.project()`: its directory and
 source files), the site (`ctx.site()`: title and base URL), where
@@ -106,6 +192,8 @@ covers other inputs, such as a template file.
 ## Testing
 
 `lsdocs_plugin_sdk::testing` runs a plugin without lsdocs:
-`testing::run_transform(&plugin, &initialize, documents)` runs the collect
-and apply passes the way lsdocs does, and `testing::context` makes a
-`Context` for calling `parse` or `render` directly.
+`testing::run_hooks(&plugin, documents)` runs its hooks on the documents
+the way lsdocs does and returns them, and `testing::run` also returns
+the entries each collection got (`run.entries("nav-entries")`).
+`testing::context` makes a `Context` for calling `parse` or `render`
+directly.

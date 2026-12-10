@@ -48,42 +48,67 @@ from. The JSON Schema is `schema/doctree/document.json` in the repository.
 
 `math` and `raw` are also inlines.
 
+## Directives and roles
+
+Parsers make a `directive` node of every directive (`.. name::` in
+reStructuredText, a ```` ```{name} ```` fence in Markdown) their format
+does not build in, and a `role` node of every role a plugin defines
+(`` :name:`text` ``, or `` {name}`text` `` in Markdown):
+
+| Node | Fields |
+|---|---|
+| `directive` | `name`, `argument`, `options` (name to value), `content` (the raw text), `children` |
+| `role` | `name`, `text`, `children` |
+
+For a directive a plugin defines, content that is markup is parsed into
+`children`, and an argument that is markup into a first child of kind
+`custom:directive_argument`. A hook selects them as `directive:<name>`
+and `role:<name>` (`role:<domain>:*` for a domain's roles), and replaces
+them with what they mean.
+
+A `directive` or `role` node no plugin handles is replaced by its
+children, with a warning (`unhandled-directive`, `unhandled-role`).
+
 ## Custom nodes
 
 `custom` nodes have a `kind`, free-form `attrs` and `children`:
-plugin-defined content, such as diagrams, that other plugins turn into core
-nodes or render. Transformers select them as `custom:<kind>`.
-
-Parsers make some by convention:
-
-- A directive (`.. name::` in reStructuredText, a ```` ```{name} ````
-  fence in Markdown) is a `custom` node of its name, with the attributes
-  `argument`, `options` and `content`. For directives a plugin declares,
-  content that is markup is parsed into the children instead, and an
-  argument that is markup is parsed into a first child of kind
-  `directive_argument`.
-- A role a plugin declares (`` :name:`text` ``, or `` {name}`text` `` in
-  Markdown) is a `custom` node of kind `role` with the attributes `name`
-  and `text`, and the text as its child.
+plugin-defined content, such as tabs or diagrams, that other plugins turn
+into core nodes or render. Hooks select them as `custom:<kind>`.
 
 Renderers draw a `custom` node they don't know as a block holding its
 children, or, if its attribute `inline` is `true`, as an inline element
 (`render-html` uses a `span`, or the element `html_tag` names, with
-`title` as its title). `render-html` shows a block one with a text
-`content` attribute (a directive nobody declared) in a warning, with its
-`argument`, `options` and `content`, so they are not lost.
+`title` as its title).
 
 ## Links between documents
 
-A `link` may carry a `target`, saying where in the site it points:
+A `link` may carry a `target`, saying where it points:
 
 - `document` (a source path) and `anchor`, or just an `anchor` in the same
   document: lsdocs fills these in for links by relative path;
-- or a `label` to look up among the anchors of every document, which
-  `transform-links` resolves.
+- a `label` to look up among the anchors of every document, which
+  `transform-links` resolves;
+- or a `url`, outside the site.
 
 Renderers link to the target's output, so the link works whatever the
 target's source format.
+
+A cross-reference that names an object (`:py:func:`, `:ref:`, `:doc:`,
+...) is a `pending_reference` until something resolves it:
+
+| Field | Means |
+|---|---|
+| `domain`, `role` | `py` and `func`; `std` for labels, terms and documents. |
+| `target` | The name as written, title split off. |
+| `scope` | The module or class it was written in, innermost last. |
+| `explicit` | Whether the author gave a title; if not, the resolver may show the target's. |
+| `children` | What to show. |
+
+The plugin that handles a role writes the `pending_reference`, and the
+plugins that know objects write `link-targets` entries; `transform-links`
+matches the two (see [transform-links](../plugins/index.md#transform-links)).
+One left unresolved is reported as `missing-reference` and shown as its
+text.
 
 ## Ids
 

@@ -180,7 +180,7 @@ rendered with `page.html`. A template sees:
 | `content` | The page body, as HTML. |
 | `page.title`, `page.source`, `page.url` | The page's title, source path and output path. |
 | `page.root` | The relative path from the page to the site root. |
-| `page.metadata` | The page's metadata (front matter, and what transformers added). |
+| `page.metadata` | The page's metadata (front matter, and what plugins added). |
 | `page.nav` | The navigation, from `transform-nav`. |
 | `page.toc` | The page's table of contents, from `transform-toc`: a list of `id`, `title`, `level` and `children`. |
 | `page.previous`, `page.next` | The neighboring pages (`title` and `source`). |

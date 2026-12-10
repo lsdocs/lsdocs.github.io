@@ -59,8 +59,9 @@ The *new* option.
 
 A role is `{name}` right before inline code: `` {kbd}`Ctrl+C` ``,
 `` {ref}`the setup <setup>` ``. A plugin says which directives and roles
-it handles; a `{name}` fence no plugin handles is kept for plugins as a
-`custom` node, and an unknown role stays text and code.
+it handles. A `{name}` fence no plugin handles is reported with a
+warning and shown as written (its name, argument, options and content, in
+a warning box), and an unknown role stays text and code.
 
 Content in tabs is a `tab-set` directive of `tab-item`s, each with its
 label as the argument (the `extras` plugin). Tab sets are linked: choosing a

@@ -5,32 +5,24 @@ nav_order: 3
 
 # Plugins in JavaScript
 
-The `@lsdocs/plugin` package defines a plugin from an object with a handler
-per phase (its API reference: [`@lsdocs/plugin`](https://lsdocs.github.io/lsdocs-plugin-sdk/),
+The `@lsdocs/plugin` package defines a plugin and its hooks (its API reference: [`@lsdocs/plugin`](https://lsdocs.github.io/lsdocs-plugin-sdk/),
 generated from its type declarations). Types for every param, result and node are included, for
 TypeScript or type-checked JavaScript:
 
 ```js
-const { definePlugin } = require('@lsdocs/plugin')
+const { definePlugin, Node, Scope, Stage } = require('@lsdocs/plugin')
 
-function shout(nodes) {
-  for (const node of nodes) {
-    if (node.type === 'text') node.value = node.value.toUpperCase()
-    if ('children' in node) shout(node.children)
-  }
-}
+const plugin = definePlugin({ name: 'shout', version: '0.1.0' })
 
-const plugin = definePlugin({
-  name: 'shout',
-  version: '0.1.0',
-  transform: {
-    nodes: ['text'],
-    handler(params) {
-      shout(params.document.children)
-      return params.document
-    },
+plugin.hook(
+  { id: 'shout', scope: Scope.DOCUMENT, stage: Stage.DECORATE, reads: [Node.TEXT], writes: [Node.TEXT] },
+  (params) => {
+    for (const node of params.document.children) {
+      if (node.type === 'text') node.value = node.value.toUpperCase()
+    }
+    return params.document
   },
-})
+)
 
 if (require.main === module) plugin.serve()
 ```
@@ -47,16 +39,38 @@ entry = "shout.js"
 lsdocs runs it as `node shout.js` (set `LSDOCS_NODE` to use another
 Node.js).
 
-## Handlers
+## Hooks
 
-The definition may have `parse` (`{ extensions, handler }`), `read`,
-`transform` (a handler, or `{ nodes, handler }`), `render`
-(`{ formats, handler }`) and `renderAll`. Handlers may be `async`, and
-may return just the document (or, for `render`, a string or bytes).
-`maxConcurrency` lets several requests run at once. The context has
-`ctx.project` (directory and source files), `ctx.site` (title and base
-URL), `ctx.config` and `ctx.settings`, and `ctx.log`, `ctx.progress` and
-`ctx.diagnostic`.
+`plugin.hook(declaration, handler)` adds a hook. The declaration has an
+`id`, a `scope` (`Scope.DOCUMENT` or `Scope.PROJECT`), a `stage`, and
+says what the hook reads and writes, always (`[]` for nothing): `Node`
+kinds, `custom(kind)`, `directive(name)`, `role(name)` (`role('py:*')`
+for a domain), `metadata(key)`, `new Collection(name, shape)`,
+`ALL_NODES` and `DOCUMENTS`; data items as plain objects
+(`{ node: 'heading' }`) work too. `before` and `after` add ordering
+rules.
+
+A document hook that writes no node kind returns `{ metadata, entries }`
+(returning a document is an error, and a type error in TypeScript); one
+that writes a node kind returns the document; a project hook returns
+`{ entries, documents }`. The definition may also have `parse`
+(`{ extensions, directives, roles, handler }`, `directives` and `roles`
+being what the format builds in) and `render` (`{ formats, reads,
+writes, handler }`); `plugin.defines({ nodes, directives, roles })`
+declares definitions. Handlers may be `async`. `maxConcurrency` lets
+several requests run at once. The context has `ctx.project` (directory
+and source files), `ctx.site` (title and base URL), `ctx.config` and
+`ctx.settings`, and `ctx.log`, `ctx.progress` and `ctx.diagnostic`.
+
+## Collections
+
+`entries` maps each collection the hook writes to a list of values;
+`ctx.entries(handle)` reads one it declares in `reads` (`{ from, source,
+value }` each, stamped by lsdocs), and `ctx.isUnread(handle)` says
+whether nobody reads one it writes. Files go into the site as entries of
+`FILES` (`{ path, content }`, `content` being `{ bytes }` or what
+`ctx.stash.write(path, data)` returns); rendered pages arrive in
+`PAGES`, for `assemble` hooks.
 
 `configFiles: ['acme/{name}/settings.toml']` names the files the plugin
 reads its settings from, under the site's `.config/` (`{name}` is its
@@ -67,6 +81,8 @@ parse.
 ## Testing
 
 `@lsdocs/plugin/testing` calls handlers in-process, as lsdocs would:
-`parse(plugin, source, text)`, `apply(plugin, document)`,
-`render(plugin, document)` and the like, each returning the result and
-the events the handler sent.
+`parse(plugin, source, text)`, `hookDocument(plugin, id, document)`,
+`hookProject(plugin, id)` and `render(plugin, document)`, each returning
+the result and the events the handler sent (`collections` and `stash` in
+the options deliver entries and set the stash). `run(plugin, documents)`
+runs every hook, delivering collections between them.

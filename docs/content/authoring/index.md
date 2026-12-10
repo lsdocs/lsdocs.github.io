@@ -5,21 +5,49 @@ nav_order: 3
 
 # Writing plugins
 
-A build has two phases, **parse** and **render**, and each has transform
-hooks that run on one document at a time (`each`) or once with every
-document (`all`). A plugin takes part in any of them:
+A build parses every source file into a document tree, runs the
+plugins' **hooks** on the trees, renders each document, and writes the
+output. A plugin takes part in any of these:
 
-- A **parser** turns a source file into a document tree (the parse
-  phase). It handles files by extension.
-- A **renderer** turns each document into an output file (the render
-  phase).
-- A **transformer** uses the hooks. After parsing, it may **read** every
-  document (headings for an index, titles for links) and then see
-  everything it read at once, which may add generated pages. Before
-  rendering, it **applies** its change to each document with everything
-  it read. Transformers run one at a time, in the order configured.
-- After rendering, any plugin may write files no single page makes, such
-  as a sitemap or an inventory.
+- A **parser** turns a source file into a document tree. It handles
+  files by extension.
+- A **hook** changes documents or gathers data from them. A `document`
+  hook runs once per document; a `project` hook runs once, when
+  everything it reads is complete, and may generate documents.
+- A **renderer** turns each document into an output file.
+
+Each hook runs in a **stage**: `structure` (what documents hold),
+`resolve` (references between them), `decorate` (page data such as
+tables of contents) and, after rendering, `assemble` (files no single
+page makes, such as a sitemap). Each hook declares what it **reads** and
+what it **writes**: node kinds, directives and roles, metadata keys,
+collections, or new documents. From these, lsdocs orders every
+configured plugin's hooks into one graph (a hook that reads something
+runs after the hooks that write it), so plugins need not know about
+each other; `before` and `after` rules settle the rest.
+`lsdocs build --graph` prints the order.
+
+## Collections
+
+Plugins share data through **collections**: a named list of entries,
+each of a declared **shape**, that any plugin may write and any may
+read. lsdocs gathers every writer's entries, stamps each with its writer
+and the document it came from, and hands each reader the whole
+collection once it is complete. Writer and reader agree on the shape of
+an entry, never on each other: lsdocs checks at startup that every
+writer's shape provides what every reader's expects.
+
+Say a plugin adds icons: a `decorate` hook finds the icons each page
+uses and writes their names to a collection `icons`; a `project` hook
+reads `icons`, writes each icon's SVG to lsdocs's `files` collection
+(the output directory) and a stylesheet entry to `html-assets`, which
+render-html links from every page. Another plugin can read `icons` too,
+or write to it.
+
+Two collections are lsdocs's: `pages`, one entry per rendered page (for
+`assemble` hooks), and `files`, the files to write. `lsdocs shapes`
+lists every collection of a project, with its writers, readers and
+shapes.
 
 Plugins written as programs talk to lsdocs over their standard input and
 output (or a pipe) with MessagePack messages. The SDKs for
@@ -37,12 +65,14 @@ nodes. Each node is a map with a `type` (`section`, `paragraph`, `text`,
 `link`, ...) and the fields of that type; most have `children`. Content
 under a title is a `section` whose first child is the title's `heading`.
 
+A directive or role a plugin defines reaches it as a `directive` or
+`role` node, with its name, argument, options and content as written.
 What has no node type of its own is a `custom` node with a `kind` and
-free-form `attrs`: a transformer can turn a Markdown code block in the
-`mermaid` language into a `custom` node of kind `mermaid`, and a renderer
-can draw it. Transformers select the documents they want by node kind,
-such as `heading` or `custom:mermaid`: lsdocs sends them only documents
-containing one.
+free-form `attrs`: a hook can turn a `mermaid` directive into a `custom`
+node of kind `mermaid`, and a renderer can draw it. A hook reads the
+items it looks at, such as `{"node": "heading"}` or
+`{"directive": "mermaid"}`: lsdocs sends it only documents containing
+one.
 
 ## What lsdocs does for you
 
@@ -50,7 +80,8 @@ containing one.
   title, unique in the document. Parsers set only the ids authors wrote.
 - **Links.** A link to another document by its relative path gets a
   `target` naming the document (and anchor); renderers use it to link to
-  the output. `transform-links` checks links and resolves labels.
+  the output. `transform-links` checks links and resolves cross-references against
+  the `link-targets` collection.
 - **Order and parallelism.** Documents are processed in parallel, up to
   the plugin's `max_concurrency` requests at once, but results are
   gathered in source order, so builds are reproducible.
