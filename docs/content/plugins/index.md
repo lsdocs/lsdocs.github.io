@@ -14,6 +14,11 @@ separate settings): the tables below list the keys. A missing file means
 the defaults; an unknown key is an error. parser-rst reads docutils' own
 `docutils.conf` instead. See [Configuration](../guide/configuration.md#plugin-settings).
 
+Plugins share data through **collections**: named lists of entries any
+plugin may write and any may read (see [the protocol](../reference/protocol.md#collections)).
+The ones these plugins write and read are listed under each; `lsdocs
+shapes` lists them for a project, with the shape of their entries.
+
 ## parser-myst
 
 Parses `.md` and `.markdown` files as MyST: CommonMark with tables, task
@@ -57,8 +62,7 @@ file_insertion_enabled: no
 
 The directives and roles Sphinx adds to docutils, in reStructuredText and
 in Markdown alike (as [MyST](../guide/writing.md#directives-and-roles)
-writes them). List it before the other transformers, which see what it
-makes.
+writes them). Its hooks run before the others that read what it makes.
 
 - **Code:** `code-block` (`:caption:`, `:name:`, `:linenos:`,
   `:emphasize-lines:`, `:dedent:`), `literalinclude` (`:lines:`,
@@ -95,6 +99,12 @@ makes.
 | `manpages_url` | none | Where `manpage` links: `"https://man.example/{page}.{section}"`. |
 | `toctree_nav` | `true` | Make toctrees the navigation (through `nav_children`). |
 
+Its cross-reference roles become `pending_reference`s, and it writes a
+`link-targets` entry for each label, term, equation, option, environment
+variable, configuration value, grammar token and page (`std:doc`, named
+by its path without the extension), which
+[transform-links](#transform-links) matches them against.
+
 Domains (`py:function` and the like) are not supported yet. Link
 shortcuts (Sphinx's `extlinks`) are [ext-links](#ext-links)'.
 
@@ -129,6 +139,10 @@ It also brings the `py` domain, in reStructuredText and Markdown alike:
 `py:attribute`, `py:data`, ...) describes an item by hand, `.. py:auto::
 pkg.name` places a generated one in a page, and `` :py:func:`name` ``
 (`py:class`, `py:meth`, `py:attr`, `py:mod`, `py:obj`, ...) links to one.
+Every item, generated or described by hand, is also a `link-targets`
+entry (as in each apidoc plugin), and a reference it cannot resolve is
+left to [transform-links](#transform-links): another project's object,
+through [ext-ref](#ext-ref), say.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -265,14 +279,39 @@ list get no `toc`.
 
 ## transform-links
 
-Checks links between pages, resolves `:ref:` labels, fills in the text of
-empty links, and can list the pages linking to each page.
+Checks links between pages, resolves cross-references, fills in the text
+of empty links, and can list the pages linking to each page.
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `check` | `true` | Report links to missing files and anchors. |
 | `backlinks` | `false` | Add a list of the pages linking here to each page. |
 | `backlinks_title` | `"Pages linking here"` | The heading of that list. |
+| `prefer` | `"local"` | Which wins when a name is both this site's and another project's: `"local"` or `"external"`. |
+
+**Resolving.** Plugins that know objects (sphinx-addons, the apidoc
+plugins, ext-ref) write them to the `link-targets` collection; the
+plugins that handle roles turn each reference into a `pending_reference`
+(see [Links between documents](../reference/document-tree.md#links-between-documents)),
+which transform-links resolves. It writes a `std:label` entry for every
+anchor itself. Each entry is a record:
+
+| Field | Shape | Meaning |
+|---|---|---|
+| `domain` | `string` | `py`, `cpp`, ..., or `std` for labels, terms and documents. |
+| `kind` | `string` | The object type: `function`, `class`, `label`, `doc`, ... |
+| `name` | `string` | The name references use (`os.path.join`, a label). |
+| `target` | `target` | A document and anchor of this site, or an external `url`. |
+| `title` | optional `inline` | What an untitled reference shows. |
+| `priority` | optional `integer` | Lower wins among matches (missing is `0`). |
+
+A reference matches an entry of its domain (any domain for `any`) whose
+kind its role takes, as Sphinx's tables say (`py:meth` takes `method`,
+`classmethod` and `staticmethod`; `ref` takes `label`), and whose name is
+the target in each enclosing scope, innermost first, then the bare
+target. Among matches, this site's entries win (see `prefer`), then the
+lowest `priority`, then the first written. A plugin of your own adds
+targets by writing entries of this shape to `link-targets`.
 
 ## ext-ref
 
@@ -306,18 +345,20 @@ warning; it never fails a build, unless `-W` is given.
 **References.** Besides `std:ref`, `std:doc` and `std:term` (the short
 `ref`, `doc` and `term` are sphinx-addons'), ext-ref declares every
 role of each domain its inventories hold (`py:func`, `cpp:class`,
-`c:macro`, ...), in reStructuredText and Markdown alike. A role Sphinx
-knows takes the object types Sphinx gives it (`py:class` takes classes
-and exceptions); any other matches an entry of its domain by name.
-`` :py:func:`~pkg.mod.f` `` shows `f()`, and an untitled `` :ref:`label` ``
-shows the label's title from the inventory.
+`c:macro`, ...), in reStructuredText and Markdown alike, and turns them
+into `pending_reference`s. It writes every inventory entry to
+`link-targets`, with its URL, priority and display name, and
+[transform-links](#transform-links) resolves them, so it needs
+transform-links configured. `` :py:func:`~pkg.mod.f` `` shows `f()`, and
+an untitled `` :ref:`label` `` shows the label's title from the
+inventory.
 
-**Order.** List ext-ref after the plugins that resolve references within
-the project (sphinx-addons, the apidoc plugins) and after transform-links:
-it gets what they leave. A reference nothing resolves is reported as a
+**Order.** This site's objects win over an inventory's (transform-links'
+`prefer` says otherwise); between inventories, the lower priority, then
+the one listed first. A reference nothing resolves is reported as a
 `missing-reference` warning (see [Build](../guide/getting-started.md#build)).
 
-**Export.** The `objects.inv` it writes lists each object and label at
+**This project's inventory.** The `objects.inv` it writes lists each object and label at
 its page and anchor, and each page as a `doc`. Its project name and
 version are `name` and `version` in `lsdocs.toml`'s
 [`[project]`](../guide/configuration.md#project).
@@ -353,6 +394,9 @@ page lists its children in `nav_children` (as sphinx-addons does from
 toctrees), the navigation follows those lists instead of the
 directories.
 
+It collects each page's entry and headings in the `nav-entries` and
+`nav-headings` collections, and the whole tree in `nav-tree`.
+
 ## transform-highlight
 
 Highlights code blocks whose language it knows, by name or file extension
@@ -375,6 +419,12 @@ Writes each page as HTML with a theme, the theme's assets, and
 | `overrides` | none | A directory, relative to the project directory, whose `templates/` and `assets/` replace or add to the theme's, file by file. |
 | `heading_anchors` | `true` | Add a `#` link to each heading with an id. |
 | `sitemap` | `true` | Write `sitemap.xml`. |
+
+Other plugins add stylesheets and scripts to every page through the
+`html-assets` collection: entries `{path: output-path, kind: "css" | "js"}`,
+which every page links in entry order, just before `</head>`, a `css` as
+`<link rel="stylesheet">`, a `js` as `<script defer>`. The plugin that
+writes an entry writes its file too, to the `files` collection.
 
 The [Themes guide](../guide/themes.md) covers choosing and setting up a
 theme, overrides and writing a theme.

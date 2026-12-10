@@ -16,7 +16,7 @@ with JSON Schemas for every message in `schema/` (also served here, under
 
 ## Version
 
-The protocol is at **`1.0-rc.1`**, a release candidate. A release
+The protocol is at **`1.0-rc.3`**, a release candidate. A release
 candidate must match exactly, so plugins built against it are rebuilt for
 the next candidate and for 1.0. From 1.0 on, plugins and lsdocs work
 together when their major versions match: within a major version,
@@ -26,14 +26,13 @@ changes only add fields and features older peers can ignore.
 
 | Method | From | Purpose |
 |---|---|---|
-| `initialize` | lsdocs | Starts the session: the project, the site and where its `.config/` is in; protocol version, capabilities and the settings files read out. |
-| `initialized` | lsdocs | Notification: phase requests follow. |
+| `initialize` | lsdocs | Starts the session: the project, the site, where its `.config/` is and the plugin's stash directory in; protocol version, capabilities and the settings files read out. |
+| `initialized` | lsdocs | Notification, once every plugin has started: the collections this plugin writes that no configured plugin reads (`unread`), so it can skip them. Requests follow. |
 | `parse` | lsdocs | A file's path and text in, a document out. |
-| `parse/transform/each` | lsdocs | A document in, any data read from it out; the document is not changed. |
-| `parse/transform/all` | lsdocs | Everything read, once, before any document is changed; documents the plugin generates from it out. |
-| `render/transform/each` | lsdocs | A document in, the transformed document out. |
-| `render` | lsdocs | A document in, the output bytes out. |
-| `render/transform/all` | lsdocs | The rendered pages in, files no single page makes out (a sitemap). |
+| `hook/document` | lsdocs | One hook on one document: the document (and the metadata it reads) in, the changed document, metadata and collection entries out. |
+| `hook/project` | lsdocs | One hook, once, after everything it reads is complete: collection entries, new documents and diagnostics out. |
+| `collection` | lsdocs | A complete collection, sent once to each plugin that reads it, before the first hook or render that reads it. |
+| `render` | lsdocs | A document in, the output bytes (and any collection entries) out. |
 | `host/parse` | plugin | Text and a file extension in (optionally a parser's name, a fragment context and where the text comes from), the document or fragment that parser makes out. |
 | `shutdown`, `exit` | lsdocs | Ends the session. |
 | `log`, `progress`, `diagnostics` | plugin | Notifications at any time. |
@@ -44,10 +43,39 @@ changes only add fields and features older peers can ignore.
 | Capability | Says |
 |---|---|
 | `parse.extensions` | The file extensions the plugin parses. |
-| `transform.nodes` | The node kinds it looks at; documents without any are not sent. |
-| `transform.each` | Whether it wants `parse/transform/each` (and `parse/transform/all`). |
+| `parse.builtins` | The directives and roles its format builds in, with their syntax. Another plugin that defines one of these names replaces it only with `override: true`. |
+| `hooks` | The hooks the plugin runs: each one's `id`, `scope` (`document` or `project`), `stage` (`structure`, `resolve`, `decorate`, `assemble`), the data items it `reads` and `writes`, and any `before`/`after` rules. lsdocs orders every configured plugin's hooks into one graph from these. |
 | `render.formats` | The output formats it writes. |
-| `render.all` | Whether it wants `render/transform/all`. |
+| `render.reads`, `render.writes` | The collections its renderer reads (complete before it renders) and writes. |
 | `max_concurrency` | How many requests it handles at once. |
 | `cache` | That its results may be cached, and a key for any other input. |
-| `syntax` | The directives and roles it handles. lsdocs passes them to parsers, which make `custom` nodes of them for the plugin (see "Syntax extensions" in the specification). |
+| `defines` | The node kinds, directives and roles it defines. Parsers make `directive` and `role` nodes of the directives and roles; a hook reads them as `directive` and `role` items (see "Syntax extensions" in the specification). |
+
+## Data items
+
+What a hook reads and writes is a list of data items:
+
+| Item | Means |
+|---|---|
+| `{"node": "<kind>"}` | Document-tree nodes of a kind; `"*"` for every kind. |
+| `{"directive": "<name>"}`, `{"role": "<name>"}` | Directive or role nodes of that name; `"<domain>:*"` for a domain's roles. |
+| `{"metadata": "<key>"}` | A document metadata key. |
+| `{"collection": {"name": "...", "shape": ...}}` | A collection, with the shape of its entries. |
+| `{"documents": {}}` | The documents themselves: a hook that writes it generates documents. |
+
+## Collections
+
+A collection is a named list of entries that any plugin may write and
+any plugin may read. lsdocs stamps each entry with who wrote it
+(`from`) and the document it came from (`source`), and hands a reader
+the whole collection once every writer has run. A writer and a reader
+agree on the shape of an entry, not on each other: at startup lsdocs
+checks that every writer's shape provides every reader's, and warns of a
+collection nobody reads. `lsdocs shapes` lists each collection's writers
+and readers with their shapes.
+
+Two collections are lsdocs's own: `pages` (one entry per rendered page,
+which `assemble` hooks read) and `files` (`{path, content}` entries
+lsdocs writes into the output directory). A file's content is bytes, or
+a path in the plugin's **stash**, a directory lsdocs gives each plugin
+for files too large to send.

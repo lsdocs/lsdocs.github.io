@@ -6,7 +6,8 @@ title: lsdocs
 
 lsdocs builds documentation sites from Markdown and reStructuredText. Every
 step of a build is a **plugin**: parsers turn source files into document
-trees, transformers rewrite the trees, and renderers write the output. The
+trees, hooks rewrite the trees and share what they gather, and renderers
+write the output. The
 first-party plugins cover a typical site; your own can be written in Rust,
 Python, JavaScript, or any language that can read and write MessagePack.
 
@@ -37,10 +38,12 @@ Python, JavaScript, or any language that can read and write MessagePack.
    extension. Other files are copied to the output as they are.
 4. lsdocs gives sections and headings ids and resolves links between
    documents.
-5. Each **transformer** runs over the documents in turn, in the order the
-   configuration lists them.
-6. The **renderer** writes each document, and any site-wide files such as a
-   sitemap.
+5. The plugins' **hooks** run, each when what it reads is ready: per
+   document or once for the project, changing documents or adding entries
+   to the **collections** plugins share (cross-reference targets, a
+   navigation tree, ...).
+6. The **renderer** writes each document; then hooks write site-wide
+   files such as a sitemap or an inventory.
 
-Because every parser produces the same tree, transformers and renderers
+Because every parser produces the same tree, hooks and renderers
 work with every source format.

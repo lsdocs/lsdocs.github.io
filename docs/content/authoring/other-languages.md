@@ -18,15 +18,41 @@ small codec of your own) and four things:
    version, your plugin's name and version, and its capabilities:
 
    ```json
-   {"protocol_version": "1.0-rc.1",
+   {"protocol_version": "1.0-rc.3",
     "plugin": {"name": "txt-parser", "version": "1.0.0"},
     "capabilities": {"parse": {"extensions": ["txt"]}}}
    ```
 
-4. **The phases** your capabilities claim: here, answer each `parse`
+4. **The requests** your capabilities claim: here, answer each `parse`
    request (`{"source", "text"}`) with `{"document": ...}`. Answer
    `shutdown` with nil, and exit on the `exit` notification or when stdin
    closes.
+
+A plugin with hooks lists them in `capabilities.hooks`, each with what it
+reads and writes:
+
+```json
+{"hooks": [
+  {"id": "toc", "scope": "document", "stage": "decorate",
+   "reads": [{"node": "section"}, {"node": "heading"}, {"directive": "contents"}],
+   "writes": [{"metadata": "toc"}]},
+  {"id": "index", "scope": "project", "stage": "structure",
+   "reads": [], "writes": [{"documents": {}}]}
+]}
+```
+
+and answers `hook/document` and `hook/project` requests naming the hook
+by its `id`. A collection is a data item with its entries' shape:
+
+```json
+{"collection": {"name": "html-assets",
+                "shape": {"record": {"path": "output-path", "kind": {"enum": ["css", "js"]}}}}}
+```
+
+A hook that writes it returns its entries under `entries`
+(`{"html-assets": [{"path": "_x/x.css", "kind": "css"}]}`); a plugin that
+reads it gets the whole collection in a `collection` request
+(`{"name", "entries"}`) before the first hook that reads it.
 
 Keep stdout for the protocol: write logs to stderr.
 

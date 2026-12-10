@@ -12,23 +12,18 @@ from its source). Each handler gets the request's params, as dicts shaped like
 the protocol, and a context:
 
 ```python
-from lsdocs_plugin import Plugin
+from lsdocs_plugin import Node, Plugin, Scope, Stage
 
 plugin = Plugin("shout", "0.1.0")
 
-
-@plugin.transform(nodes=["text"])
+@plugin.hook("shout", scope=Scope.DOCUMENT, stage=Stage.DECORATE,
+             reads=[Node.TEXT], writes=[Node.TEXT])
 def shout(params, ctx):
-    def walk(nodes):
-        for node in nodes:
-            if node["type"] == "text":
-                node["value"] = node["value"].upper()
-            walk(node.get("children", []))
-
     doc = params["document"]
-    walk(doc["children"])
+    for node in doc["children"]:
+        if node["type"] == "text":
+            node["value"] = node["value"].upper()
     return doc
-
 
 if __name__ == "__main__":
     plugin.serve()
@@ -50,11 +45,50 @@ lsdocs runs it as `python -m shout` in the project directory (set
 
 | Decorator | Handles |
 |---|---|
-| `@plugin.parse(extensions=["txt"])` | Parsing; return the document, or `{"document", "diagnostics"}`. |
-| `@plugin.read` | `parse/transform/each`: reads each document; return any value. |
-| `@plugin.transform(nodes=[...])` | `render/transform/each`: changes each document; `params["collected"]` has what `read` returned for every document. Return the document. |
-| `@plugin.render(formats=["html"])` | Rendering; return a `str` or `bytes`. |
-| `@plugin.render_all` | Files no single page makes (`render/transform/all`); return a list of `{"path", "output"}`. |
+| `@plugin.parse(extensions=["txt"], directives=..., roles=...)` | Parsing; return the document, or `{"document", "diagnostics"}`. `directives` and `roles`: what the format builds in. |
+| `@plugin.hook(id, scope=..., stage=..., reads=[...], writes=[...])` | A hook: `Scope.DOCUMENT` (once per document; return the document, or `{"document", "metadata", "entries", "diagnostics"}`) or `Scope.PROJECT` (once; return `{"entries", "documents", "diagnostics"}`). `before=` and `after=` add ordering rules. |
+| `@plugin.render(formats=["html"], reads=..., writes=...)` | Rendering; return a `str` or `bytes`. `reads` and `writes`: the collections the renderer uses. |
+
+A hook declares what it reads and writes, always (`[]` for nothing):
+`Node` kinds, `Custom`, `Directive`, `Role` (`Role("py:*")` for a
+domain), `Metadata`, `Collection(name, shape)`, `ALL_NODES` and
+`DOCUMENTS`; data items as dicts (`{"node": "heading"}`) work too.
+
+## Collections
+
+A result's `"entries"` maps each collection the hook writes to a list
+of values; `ctx.entries(name)` reads one the hook declares in `reads`,
+each entry a `{"from", "source", "value"}` stamped by lsdocs, and
+`ctx.is_unread(name)` says whether nobody reads one it writes:
+
+```python
+shape = {"record": {"n": "integer"}}
+
+@p.hook(
+    "count",
+    scope=Scope.DOCUMENT,
+    stage=Stage.RESOLVE,
+    reads=[],
+    writes=[{"collection": {"name": "counts", "shape": shape}}],
+)
+def count(params, ctx):
+    return {"entries": {"counts": [{"n": len(params["document"]["children"])}]}}
+
+@p.hook(
+    "sum",
+    scope=Scope.PROJECT,
+    stage=Stage.RESOLVE,
+    reads=[{"collection": {"name": "counts", "shape": shape}}],
+    writes=[],
+)
+def total(params, ctx):
+    n = sum(e["value"]["n"] for e in ctx.entries("counts"))
+    return {"diagnostics": [{"severity": "info", "message": str(n)}]}
+```
+
+Files go into the site as entries of `FILES` (`{"path", "content"}`,
+`content` being `{"bytes": data}` or what `ctx.stash.write(path, data)`
+returns); rendered pages arrive in `PAGES`, for `assemble` hooks.
 
 Handlers may be `async def`; coroutines share one event loop. Handlers run
 one at a time unless `Plugin("x", "1.0", max_concurrency=8)` lets more
@@ -74,8 +108,9 @@ import tomllib
 SETTINGS = "acme/{name}/settings.toml"
 plugin = Plugin("shout", "0.1.0", config_files=[SETTINGS])
 
-@plugin.read
-def read(params, ctx):
+@plugin.hook("shout", scope=Scope.DOCUMENT, stage=Stage.DECORATE,
+             reads=[Node.TEXT], writes=[Node.TEXT])
+def shout(params, ctx):
     text = ctx.settings[SETTINGS.format(name=ctx.config["name"])]
     settings = tomllib.loads(text) if text else {}
     ...
@@ -83,13 +118,16 @@ def read(params, ctx):
 
 ## Testing
 
-`lsdocs_plugin.testing` calls handlers in-process, as lsdocs would:
+`lsdocs_plugin.testing` calls handlers in-process, as lsdocs would
+(`testing.hook_document`, `testing.hook_project`, `testing.parse`,
+`testing.render`; `collections=` and `stash=` deliver entries and set the
+stash), and `testing.run(plugin, documents)` runs every hook, delivering
+collections between them:
 
 ```python
-from lsdocs_plugin import testing
-
-result, events = testing.apply(plugin, {"source": "a.md", "children": [
-    {"type": "text", "value": "hi"},
-]})
-assert result["document"]["children"][0]["value"] == "HI"
+a = {"source": "a.md", "children": [text("x"), text("y")]}
+b = {"source": "b.md", "children": [text("x"), text("y"), text("z")]}
+run = testing.run(p, [a, b])
+assert run.diagnostics[-1]["message"] == "5"
+assert run.entries("counts")[1] == {"from": "t", "source": "b.md", "value": {"n": 3}}
 ```
