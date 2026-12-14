@@ -33,6 +33,12 @@ That ordering is all a stage promises. Its name says what work belongs
 in it, by convention; it does not limit what a hook may write. A hook in
 `layout` may still add a link, say, but then no `edit` hook sees it.
 
+Generate pages in `draft` (or early in `edit`, for a page made from
+other pages, such as an index), so that `edit` resolves their
+references. A generated page then reaches every hook of the later
+stages; within its own stage, only the hooks that read `documents`, or
+come after the generator, see it.
+
 Each hook declares what it **reads** and what it **writes**: node kinds,
 directives and roles, metadata keys, collections, or new documents.
 From these, lsdocs orders every configured plugin's hooks into one graph
