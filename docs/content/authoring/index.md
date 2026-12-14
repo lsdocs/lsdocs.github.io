@@ -16,16 +16,36 @@ output. A plugin takes part in any of these:
   everything it reads is complete, and may generate documents.
 - A **renderer** turns each document into an output file.
 
-Each hook runs in a **stage**: `structure` (what documents hold),
-`resolve` (references between them), `decorate` (page data such as
-tables of contents) and, after rendering, `assemble` (files no single
-page makes, such as a sitemap). Each hook declares what it **reads** and
-what it **writes**: node kinds, directives and roles, metadata keys,
-collections, or new documents. From these, lsdocs orders every
-configured plugin's hooks into one graph (a hook that reads something
-runs after the hooks that write it), so plugins need not know about
-each other; `before` and `after` rules settle the rest.
-`lsdocs build --graph` prints the order.
+Each hook runs in a **stage**. The stages run in this order, and each
+is a barrier: no hook of a stage starts on any document until every
+hook of every earlier stage has finished on every document.
+
+| Stage | What belongs in it | Example |
+|---|---|---|
+| `draft` | Bringing content in: generating pages, expanding placeholders. | apidoc generates the API pages. |
+| `edit` | Checking references and turning them into links. | transform-links resolves cross-references. |
+| `layout` | Presentation on the final tree. | transform-nav builds the site navigation. |
+| *(render)* | Each page is rendered. | |
+| `index` | Files that point into every page (project hooks only). | A sitemap of every page. |
+| `audit` | Checks on what goes out (project hooks only). | A report of page sizes. |
+
+That ordering is all a stage promises. Its name says what work belongs
+in it, by convention; it does not limit what a hook may write. A hook in
+`layout` may still add a link, say, but then no `edit` hook sees it.
+
+Generate pages in `draft` (or early in `edit`, for a page made from
+other pages, such as an index), so that `edit` resolves their
+references. A generated page then reaches every hook of the later
+stages; within its own stage, only the hooks that read `documents`, or
+come after the generator, see it.
+
+Each hook declares what it **reads** and what it **writes**: node kinds,
+directives and roles, metadata keys, collections, or new documents.
+From these, lsdocs orders every configured plugin's hooks into one graph
+(within a stage, a hook that reads something runs after the hooks that
+write it), so plugins need not know about each other; `before` and
+`after` rules settle the rest. `lsdocs build --graph` prints the
+order.
 
 ## Collections
 
@@ -37,7 +57,7 @@ collection once it is complete. Writer and reader agree on the shape of
 an entry, never on each other: lsdocs checks at startup that every
 writer's shape provides what every reader's expects.
 
-Say a plugin adds icons: a `decorate` hook finds the icons each page
+Say a plugin adds icons: a `layout` hook finds the icons each page
 uses and writes their names to a collection `icons`; a `project` hook
 reads `icons`, writes each icon's SVG to lsdocs's `files` collection
 (the output directory) and a stylesheet entry to `html-assets`, which
@@ -45,7 +65,7 @@ render-html links from every page. Another plugin can read `icons` too,
 or write to it.
 
 Two collections are lsdocs's: `pages`, one entry per rendered page (for
-`assemble` hooks), and `files`, the files to write. `lsdocs shapes`
+`index` and `audit` hooks), and `files`, the files to write. `lsdocs shapes`
 lists every collection of a project, with its writers, readers and
 shapes.
 

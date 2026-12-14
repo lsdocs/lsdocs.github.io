@@ -36,7 +36,7 @@ impl RewriteDocument for Shout {
 }
 
 fn main() -> std::process::ExitCode {
-    let shout = Hook::document("shout", Stage::Decorate)
+    let shout = Hook::document("shout", Stage::Layout)
         .reads_nodes([Kind::Text])
         .writes_nodes([Kind::Text]);
     lsdocs_plugin_sdk::main(Plugin::new("shout", "0.1.0").hook(shout, Shout))
@@ -124,20 +124,20 @@ impl InspectDocument for Apply {
 
 let plugin = Plugin::new("transform-nav", "1.0.0")
     .hook(
-        Hook::document("entries", Stage::Decorate)
+        Hook::document("entries", Stage::Layout)
             .reads_nodes([Kind::Section])
             .reads_metadata(&["title"])
             .writes(&NAV_ENTRIES),
         Entries,
     )
     .hook(
-        Hook::project("tree", Stage::Decorate)
+        Hook::project("tree", Stage::Layout)
             .reads(&NAV_ENTRIES)
             .writes(&NAV_TREE),
         Tree,
     )
     .hook(
-        Hook::document("apply", Stage::Decorate)
+        Hook::document("apply", Stage::Layout)
             .reads(&NAV_TREE)
             .writes_metadata(&["nav"]),
         Apply,
