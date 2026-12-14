@@ -46,9 +46,12 @@ Node.js).
 says what the hook reads and writes, always (`[]` for nothing): `Node`
 kinds, `custom(kind)`, `directive(name)`, `role(name)` (`role('py:*')`
 for a domain), `metadata(key)`, `new Collection(name, shape)`,
-`ALL_NODES` and `DOCUMENTS`; data items as plain objects
-(`{ node: 'heading' }`) work too. `before` and `after` add ordering
-rules.
+`ALL_NODES` and `DOCUMENTS` (write-only: a hook that writes it
+generates pages); data items as plain objects (`{ node: 'heading' }`)
+work too. `priority` orders it within its stage: a number from 0 to 999,
+lower first, 500 if left out, or one of `Priority.FIRST`, `EARLY`,
+`NORMAL`, `LATE` and `LAST` (100 to 900). `Stage.GENERATE` is the stage
+for generating pages.
 
 A document hook that writes no node kind returns `{ metadata, entries }`
 (returning a document is an error, and a type error in TypeScript); one

@@ -59,7 +59,9 @@ declaration; its builder methods say what the hook reads
 `reads_metadata`, `reads(&collection)`) and writes (`writes_nodes`,
 `writes_custom`, `writes_directive`, `writes_role`, `writes_all_nodes`,
 `writes_metadata`, `writes(&collection)`, `writes_documents`), plus
-`before` and `after` rules. What it writes decides the trait its
+`priority(n)`, its order within its stage (0 to 999, lower first, 500
+by default; `Priority::FIRST`, `EARLY`, `NORMAL`, `LATE` and `LAST` name
+100 to 900). What it writes decides the trait its
 handler implements, so a handler that does more than its hook declares
 does not compile:
 

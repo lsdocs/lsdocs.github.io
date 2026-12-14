@@ -22,7 +22,8 @@ hook of every earlier stage has finished on every document.
 
 | Stage | What belongs in it | Example |
 |---|---|---|
-| `draft` | Bringing content in: generating pages, expanding placeholders. | apidoc generates the API pages. |
+| `generate` | Generating pages, from the source pages, settings or the environment. | apidoc generates the API pages. |
+| `draft` | Bringing content in: expanding placeholders. | extras expands tab sets and buttons. |
 | `edit` | Checking references and turning them into links. | transform-links resolves cross-references. |
 | `layout` | Presentation on the final tree. | transform-nav builds the site navigation. |
 | *(render)* | Each page is rendered. | |
@@ -33,18 +34,31 @@ That ordering is all a stage promises. Its name says what work belongs
 in it, by convention; it does not limit what a hook may write. A hook in
 `layout` may still add a link, say, but then no `edit` hook sees it.
 
-Generate pages in `draft` (or early in `edit`, for a page made from
-other pages, such as an index), so that `edit` resolves their
-references. A generated page then reaches every hook of the later
-stages; within its own stage, only the hooks that read `documents`, or
-come after the generator, see it.
+Generate pages in `generate`, so that every later hook sees them. A
+generated page then reaches every hook of the later stages, and the
+hooks of its own stage at a higher priority than the generator. A page
+that nothing needs to read, such as a sitemap or a glossary, can be
+generated late, in `layout` or as an `index` file.
 
-Each hook declares what it **reads** and what it **writes**: node kinds,
-directives and roles, metadata keys, collections, or new documents.
-From these, lsdocs orders every configured plugin's hooks into one graph
-(within a stage, a hook that reads something runs after the hooks that
-write it), so plugins need not know about each other; `before` and
-`after` rules settle the rest. `lsdocs build --graph` prints the
+Within a stage, hooks run by **priority**: a number from 0 to 999,
+lower first, 500 if a hook gives none. The SDKs name five: `FIRST`
+(100), `EARLY` (300), `NORMAL` (500), `LATE` (700) and `LAST` (900).
+Hooks at the same priority run in the order their plugins are
+configured. Choose by what a hook needs to have happened before it:
+
+| Stage | `EARLY` | `NORMAL` | `LATE` and after |
+|---|---|---|---|
+| `generate` | inputs a generator needs (scanning the source pages) | generators | collectors of every generated page |
+| `draft` | | expanding placeholders | hooks that read what the expansions produced |
+| `edit` | rewriting content (roles and directives into nodes) | | reading final text (titles, headings, inventories), then resolving references against what was collected |
+| `layout` | | presentation | |
+
+Each hook also declares what it **reads** and what it **writes**: node
+kinds, directives and roles, metadata keys, collections, or new
+documents. Reads decide which documents a hook is sent and when a
+project hook may run; they do not order hooks. A hook that reads a
+collection must come after every hook that writes it, by stage or
+priority, or lsdocs refuses to start. `lsdocs build --graph` prints the
 order.
 
 ## Collections

@@ -16,7 +16,7 @@ with JSON Schemas for every message in `schema/` (also served here, under
 
 ## Version
 
-The protocol is at **`1.0-rc.4`**, a release candidate. A release
+The protocol is at **`1.0-rc.5`**, a release candidate. A release
 candidate must match exactly, so plugins built against it are rebuilt for
 the next candidate and for 1.0. From 1.0 on, plugins and lsdocs work
 together when their major versions match: within a major version,
@@ -44,7 +44,7 @@ changes only add fields and features older peers can ignore.
 |---|---|
 | `parse.extensions` | The file extensions the plugin parses. |
 | `parse.builtins` | The directives and roles its format builds in, with their syntax. Another plugin that defines one of these names replaces it only with `override: true`. |
-| `hooks` | The hooks the plugin runs: each one's `id`, `scope` (`document` or `project`), `stage` (`draft`, `edit`, `layout`, then after render `index` and `audit`; each a barrier: a hook starts only once every hook of every earlier stage has finished on every document), the data items it `reads` and `writes`, and any `before`/`after` rules. lsdocs orders every configured plugin's hooks into one graph from these. |
+| `hooks` | The hooks the plugin runs: each one's `id`, `scope` (`document` or `project`), `stage` (`generate`, `draft`, `edit`, `layout`, then after render `index` and `audit`; each a barrier: a hook starts only once every hook of every earlier stage has finished on every document), its `priority` within the stage (0–999, lower first, default 500, left out at the default), and the data items it `reads` and `writes`. lsdocs orders every configured plugin's hooks by stage, then priority, then config order (see "Ordering" below). |
 | `render.formats` | The output formats it writes. |
 | `render.reads`, `render.writes` | The collections its renderer reads (complete before it renders) and writes. |
 | `max_concurrency` | How many requests it handles at once. |
@@ -61,7 +61,35 @@ What a hook reads and writes is a list of data items:
 | `{"directive": "<name>"}`, `{"role": "<name>"}` | Directive or role nodes of that name; `"<domain>:*"` for a domain's roles. |
 | `{"metadata": "<key>"}` | A document metadata key. |
 | `{"collection": {"name": "...", "shape": ...}}` | A collection, with the shape of its entries. |
-| `{"documents": {}}` | The documents themselves: a hook that writes it generates documents. |
+| `{"documents": {}}` | The documents themselves: a hook that writes it generates documents. Write-only: every hook from `draft` on is sent every page that has what it reads, generated ones included. |
+
+What a hook reads filters the documents it is sent (a document hook
+reading node kinds gets only the pages holding one), keys its cache, and
+decides which collections it is sent. It does not order it.
+
+## Ordering
+
+Hooks run in this order:
+
+1. **Stage**: an earlier stage first.
+2. **Priority** within a stage: lower first.
+3. **Config order** of their plugins.
+4. The plugin's own order of its hooks.
+
+The SDKs name five priorities; the wire carries the number:
+
+| Name | Priority |
+|---|---|
+| `first` | 100 |
+| `early` | 300 |
+| `normal` | 500 (the default) |
+| `late` | 700 |
+| `last` | 900 |
+
+These are errors at startup: a priority above 999; a hook that reads
+`{"documents": {}}`; a hook that reads a collection but is ordered
+before a hook that writes it (in one stage, a reader at the same
+priority as another plugin's writer counts too).
 
 ## Collections
 

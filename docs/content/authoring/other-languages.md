@@ -18,7 +18,7 @@ small codec of your own) and four things:
    version, your plugin's name and version, and its capabilities:
 
    ```json
-   {"protocol_version": "1.0-rc.4",
+   {"protocol_version": "1.0-rc.5",
     "plugin": {"name": "txt-parser", "version": "1.0.0"},
     "capabilities": {"parse": {"extensions": ["txt"]}}}
    ```
@@ -36,10 +36,14 @@ reads and writes:
   {"id": "toc", "scope": "document", "stage": "layout",
    "reads": [{"node": "section"}, {"node": "heading"}, {"directive": "contents"}],
    "writes": [{"metadata": "toc"}]},
-  {"id": "index", "scope": "project", "stage": "draft",
+  {"id": "index", "scope": "project", "stage": "generate",
    "reads": [], "writes": [{"documents": {}}]}
 ]}
 ```
+
+A hook may add `"priority"`, its order within its stage: 0 to 999,
+lower first, 500 if left out (see "Ordering" in the
+[protocol reference](../reference/protocol.md)).
 
 and answers `hook/document` and `hook/project` requests naming the hook
 by its `id`. A collection is a data item with its entries' shape:

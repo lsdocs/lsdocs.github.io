@@ -75,8 +75,9 @@ The HTML theme is not chosen here but in render-html's settings
 
 Each entry adds a plugin. **Order matters**: the first parser that takes
 a file's extension parses it, the first renderer renders the site, and
-plugins' hooks run in the order listed except where what they read and
-write needs another (`lsdocs build --graph` prints the order).
+and hooks of the same stage and priority run in the order their plugins
+are listed. Each hook's stage and priority come first, so the order of
+the list only breaks ties (`lsdocs build --graph` prints the order).
 
 | Key | Meaning |
 |---|---|
