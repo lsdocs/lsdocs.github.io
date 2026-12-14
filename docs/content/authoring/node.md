@@ -15,7 +15,7 @@ const { definePlugin, Node, Scope, Stage } = require('@lsdocs/plugin')
 const plugin = definePlugin({ name: 'shout', version: '0.1.0' })
 
 plugin.hook(
-  { id: 'shout', scope: Scope.DOCUMENT, stage: Stage.DECORATE, reads: [Node.TEXT], writes: [Node.TEXT] },
+  { id: 'shout', scope: Scope.DOCUMENT, stage: Stage.LAYOUT, reads: [Node.TEXT], writes: [Node.TEXT] },
   (params) => {
     for (const node of params.document.children) {
       if (node.type === 'text') node.value = node.value.toUpperCase()
@@ -70,7 +70,7 @@ value }` each, stamped by lsdocs), and `ctx.isUnread(handle)` says
 whether nobody reads one it writes. Files go into the site as entries of
 `FILES` (`{ path, content }`, `content` being `{ bytes }` or what
 `ctx.stash.write(path, data)` returns); rendered pages arrive in
-`PAGES`, for `assemble` hooks.
+`PAGES`, for `index` and `audit` hooks.
 
 `configFiles: ['acme/{name}/settings.toml']` names the files the plugin
 reads its settings from, under the site's `.config/` (`{name}` is its

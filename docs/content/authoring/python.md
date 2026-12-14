@@ -16,7 +16,7 @@ from lsdocs_plugin import Node, Plugin, Scope, Stage
 
 plugin = Plugin("shout", "0.1.0")
 
-@plugin.hook("shout", scope=Scope.DOCUMENT, stage=Stage.DECORATE,
+@plugin.hook("shout", scope=Scope.DOCUMENT, stage=Stage.LAYOUT,
              reads=[Node.TEXT], writes=[Node.TEXT])
 def shout(params, ctx):
     doc = params["document"]
@@ -67,7 +67,7 @@ shape = {"record": {"n": "integer"}}
 @p.hook(
     "count",
     scope=Scope.DOCUMENT,
-    stage=Stage.RESOLVE,
+    stage=Stage.EDIT,
     reads=[],
     writes=[{"collection": {"name": "counts", "shape": shape}}],
 )
@@ -77,7 +77,7 @@ def count(params, ctx):
 @p.hook(
     "sum",
     scope=Scope.PROJECT,
-    stage=Stage.RESOLVE,
+    stage=Stage.EDIT,
     reads=[{"collection": {"name": "counts", "shape": shape}}],
     writes=[],
 )
@@ -88,7 +88,7 @@ def total(params, ctx):
 
 Files go into the site as entries of `FILES` (`{"path", "content"}`,
 `content` being `{"bytes": data}` or what `ctx.stash.write(path, data)`
-returns); rendered pages arrive in `PAGES`, for `assemble` hooks.
+returns); rendered pages arrive in `PAGES`, for `index` and `audit` hooks.
 
 Handlers may be `async def`; coroutines share one event loop. Handlers run
 one at a time unless `Plugin("x", "1.0", max_concurrency=8)` lets more
@@ -108,7 +108,7 @@ import tomllib
 SETTINGS = "acme/{name}/settings.toml"
 plugin = Plugin("shout", "0.1.0", config_files=[SETTINGS])
 
-@plugin.hook("shout", scope=Scope.DOCUMENT, stage=Stage.DECORATE,
+@plugin.hook("shout", scope=Scope.DOCUMENT, stage=Stage.LAYOUT,
              reads=[Node.TEXT], writes=[Node.TEXT])
 def shout(params, ctx):
     text = ctx.settings[SETTINGS.format(name=ctx.config["name"])]

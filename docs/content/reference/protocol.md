@@ -16,7 +16,7 @@ with JSON Schemas for every message in `schema/` (also served here, under
 
 ## Version
 
-The protocol is at **`1.0-rc.3`**, a release candidate. A release
+The protocol is at **`1.0-rc.4`**, a release candidate. A release
 candidate must match exactly, so plugins built against it are rebuilt for
 the next candidate and for 1.0. From 1.0 on, plugins and lsdocs work
 together when their major versions match: within a major version,
@@ -44,7 +44,7 @@ changes only add fields and features older peers can ignore.
 |---|---|
 | `parse.extensions` | The file extensions the plugin parses. |
 | `parse.builtins` | The directives and roles its format builds in, with their syntax. Another plugin that defines one of these names replaces it only with `override: true`. |
-| `hooks` | The hooks the plugin runs: each one's `id`, `scope` (`document` or `project`), `stage` (`structure`, `resolve`, `decorate`, `assemble`), the data items it `reads` and `writes`, and any `before`/`after` rules. lsdocs orders every configured plugin's hooks into one graph from these. |
+| `hooks` | The hooks the plugin runs: each one's `id`, `scope` (`document` or `project`), `stage` (`draft`, `edit`, `layout`, then after render `index` and `audit`; each a barrier: a hook starts only once every hook of every earlier stage has finished on every document), the data items it `reads` and `writes`, and any `before`/`after` rules. lsdocs orders every configured plugin's hooks into one graph from these. |
 | `render.formats` | The output formats it writes. |
 | `render.reads`, `render.writes` | The collections its renderer reads (complete before it renders) and writes. |
 | `max_concurrency` | How many requests it handles at once. |
@@ -75,7 +75,7 @@ collection nobody reads. `lsdocs shapes` lists each collection's writers
 and readers with their shapes.
 
 Two collections are lsdocs's own: `pages` (one entry per rendered page,
-which `assemble` hooks read) and `files` (`{path, content}` entries
+which `index` and `audit` hooks read) and `files` (`{path, content}` entries
 lsdocs writes into the output directory). A file's content is bytes, or
 a path in the plugin's **stash**, a directory lsdocs gives each plugin
 for files too large to send.

@@ -18,7 +18,7 @@ small codec of your own) and four things:
    version, your plugin's name and version, and its capabilities:
 
    ```json
-   {"protocol_version": "1.0-rc.3",
+   {"protocol_version": "1.0-rc.4",
     "plugin": {"name": "txt-parser", "version": "1.0.0"},
     "capabilities": {"parse": {"extensions": ["txt"]}}}
    ```
@@ -33,10 +33,10 @@ reads and writes:
 
 ```json
 {"hooks": [
-  {"id": "toc", "scope": "document", "stage": "decorate",
+  {"id": "toc", "scope": "document", "stage": "layout",
    "reads": [{"node": "section"}, {"node": "heading"}, {"directive": "contents"}],
    "writes": [{"metadata": "toc"}]},
-  {"id": "index", "scope": "project", "stage": "structure",
+  {"id": "index", "scope": "project", "stage": "draft",
    "reads": [], "writes": [{"documents": {}}]}
 ]}
 ```
