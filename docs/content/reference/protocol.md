@@ -89,7 +89,13 @@ The SDKs name five priorities; the wire carries the number:
 These are errors at startup: a priority above 999; a hook that reads
 `{"documents": {}}`; a hook that reads a collection but is ordered
 before a hook that writes it (in one stage, a reader at the same
-priority as another plugin's writer counts too).
+priority as the writer of another configured plugin, or another
+instance of the same plugin, counts too).
+
+A document hook does not wait for a project hook before it in its stage
+unless it reads what the project hook writes, or the project hook
+generates pages: every later document hook of a generator's stage
+waits for it.
 
 ## Collections
 
