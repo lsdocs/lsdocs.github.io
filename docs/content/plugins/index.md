@@ -420,6 +420,11 @@ Writes each page as HTML with a theme, the theme's assets, and
 | `heading_anchors` | `true` | Add a `#` link to each heading with an id. |
 | `sitemap` | `true` | Write `sitemap.xml`. |
 
+It reads the `versions` collection, written by the [versions](#versions)
+plugin in a versioned build, for templates' `site.version` and the
+`default` theme's version picker; pages get a canonical link when the
+site's `base_url` is absolute.
+
 Other plugins add stylesheets and scripts to every page through the
 `html-assets` collection: entries `{path: output-path, kind: "css" | "js"}`,
 which every page links in entry order, just before `</head>`, a `css` as
@@ -450,6 +455,7 @@ contents as a drop-down menu.
 | `social` | `[]` | Links in the footer: `{ icon = "mail", link = "mailto:..." }`; `icon` is `link`, `mail`, `rss`, `chat` or `code`, else an image's path or URL. |
 | `footer` | `""` | The footer's text (HTML). |
 | `edit_url` | `""` | An edit-this-page link: a URL with `{path}` for the page's source path, `"https://example.com/repo/edit/main/docs/{path}"`. Generated pages (`generated` metadata) get none. |
+| `repo_url` | `""` | A link to the project's repository in the header, with the GitHub, GitLab, Codeberg or Bitbucket mark by host, else a generic code icon. |
 
 `default` searches the site in the browser: the header's search button,
 or `/` or Ctrl+K, opens a dialog whose results (sections of pages,
@@ -486,8 +492,10 @@ Templates see `content` (the page body, as HTML), `page.title`,
 `page.source`, `page.url` (the output path), `page.metadata`,
 `page.root` (the relative path to the site root), `page.nav` (from
 transform-nav), `page.toc` (from transform-toc), `page.previous` and
-`page.next` (the neighboring pages, `title` and `source`), `site.title`,
-`site.base_url`, `theme` (the theme's settings), `lsdocs.version` and,
+`page.next` (the neighboring pages, `title` and `source`),
+`page.canonical` (the page's absolute URL, with an absolute `base_url`),
+`site.title`, `site.base_url`, `site.version` (in a versioned build),
+`theme` (the theme's settings), `lsdocs.version` and,
 for a theme with `search = true`, `search_index`: the path from the site
 root of the index, `_lsdocs/search.json`, which lists each page's `url`
 and `title` and its `sections` (`id`, `title` and `text`, without
@@ -505,3 +513,27 @@ their plain relative names.
 
 The body's classes and data attributes (`lsd-admonition`, `lsd-code`, ...)
 are listed in the [HTML markup reference](../reference/html-markup.md).
+
+## versions
+
+Builds each version of the docs into its own folder of the output
+folder, and keeps `versions.json` (mike's format), a folder of redirect
+pages per alias (`latest/`) and, for the default version, a root
+`index.html` beside the version folders. `lsdocs init` does not add it;
+build with `lsdocs build version VERSION` (see
+[Versioned docs](../guide/versions.md)).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `aliases` | `[]` | Names that point at the version, each a folder of redirect pages. |
+| `default` | `false` | The site root redirects to this version. |
+| `title` | the version | The version's label in version pickers. |
+
+`lsdocs build version`'s `--alias`, `--default` and `--title` replace
+these settings. The version is `[project] version`; a build without one
+is an error.
+
+Writes the `versions` collection: one entry `{version, title, aliases,
+list, versions}`, `list` being the URL of `versions.json` relative to the
+version's folder and `versions` the list after this build
+([render-html](#render-html) reads it).

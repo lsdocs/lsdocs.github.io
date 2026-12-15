@@ -93,7 +93,8 @@ returns); rendered pages arrive in `PAGES`, for `index` and `audit` hooks.
 Handlers may be `async def`; coroutines share one event loop. Handlers run
 one at a time unless `Plugin("x", "1.0", max_concurrency=8)` lets more
 overlap. The context has `ctx.project` (directory and source files) and
-`ctx.site` (title and base URL), and sends logs, progress and
+`ctx.site` (title and base URL, which ends in the build's output prefix,
+such as a version's folder, when there is one), and sends logs, progress and
 diagnostics.
 
 A plugin's settings are files it reads from the site's `.config/`

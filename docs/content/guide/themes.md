@@ -67,6 +67,7 @@ social = [
 ]
 footer = "Copyright 2026 Example"
 edit_url = "https://example.com/repo/edit/main/docs/{path}"
+repo_url = "https://github.com/example/project"
 ```
 
 | Setting | Default | Meaning |
@@ -81,6 +82,7 @@ edit_url = "https://example.com/repo/edit/main/docs/{path}"
 | `social` | `[]` | Footer links: `{ icon = "mail", link = "..." }`; `icon` is `link`, `mail`, `rss`, `chat` or `code`, else an image's path or URL. |
 | `footer` | `""` | The footer's text (HTML). |
 | `edit_url` | `""` | An edit-this-page link: a URL with `{path}` for the page's source path. Generated pages, such as API documentation, get none. |
+| `repo_url` | `""` | A link to the project's repository in the header, next to search. GitHub, GitLab, Codeberg and Bitbucket URLs get their mark, others a generic code icon. |
 
 The theme's stylesheets use cascade layers, so a stylesheet in
 `extra_css` overrides them without out-specifying them. Colors, fonts and
@@ -94,6 +96,24 @@ sections of pages, those whose titles match first; every word typed must
 match the start of a word. Arrow keys move through the results and Enter
 opens one. Every page is in the index, generated ones too; a page whose
 front matter says `search: false` is left out.
+
+### The version picker
+
+In a versioned build (see [Versioned docs](versions.md)) the header shows
+a version picker, after the repository link. It fetches the site's
+`versions.json` when the page loads, so a page of an older version lists
+the versions built after it; when the list cannot be fetched (a page
+opened from `file://`, say) it shows the versions known when the page
+was built. Picking a version opens the same page in it, or its home page
+when it has no such page.
+
+On ReadTheDocs, a site built without the `versions` plugin gets
+ReadTheDocs' versions instead, from its Addons' data: every page
+declares the Addons API version it reads (`<meta
+name="readthedocs-addons-api-version" content="1">`, inert elsewhere).
+With the `versions` plugin, lsdocs' own list wins. The picker shows only
+with two versions or more. ReadTheDocs' own version menu is turned off
+in its project settings (see [Versioned docs](versions.md#readthedocs)).
 
 ### Content tabs
 
@@ -184,7 +204,9 @@ rendered with `page.html`. A template sees:
 | `page.nav` | The navigation, from `transform-nav`. |
 | `page.toc` | The page's table of contents, from `transform-toc`: a list of `id`, `title`, `level` and `children`. |
 | `page.previous`, `page.next` | The neighboring pages (`title` and `source`). |
-| `site.title`, `site.base_url` | From `lsdocs.toml`. |
+| `page.canonical` | The page's absolute URL, when `site.base_url` is absolute (an `index.html` page's ends in its folder). |
+| `site.title`, `site.base_url` | From `lsdocs.toml`; in a versioned build, `base_url` ends in the version's folder. |
+| `site.version` | In a versioned build: `version`, `title`, `aliases`, `versions` (every version's `version`, `title` and `aliases`) and `list`, the URL of `versions.json` relative to the page. |
 | `theme` | The theme's settings: its defaults with the site's values. |
 | `lsdocs.version` | The lsdocs version. |
 | `search_index` | With `search = true`: the path from the site root of the search index, `_lsdocs/search.json`. |
