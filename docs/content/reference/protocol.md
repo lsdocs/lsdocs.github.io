@@ -16,7 +16,7 @@ with JSON Schemas for every message in `schema/` (also served here, under
 
 ## Version
 
-The protocol is at **`1.0-rc.5`**, a release candidate. A release
+The protocol is at **`1.0-rc.6`**, a release candidate. A release
 candidate must match exactly, so plugins built against it are rebuilt for
 the next candidate and for 1.0. From 1.0 on, plugins and lsdocs work
 together when their major versions match: within a major version,
@@ -26,8 +26,8 @@ changes only add fields and features older peers can ignore.
 
 | Method | From | Purpose |
 |---|---|---|
-| `initialize` | lsdocs | Starts the session: the project, the site, where its `.config/` is and the plugin's stash directory in; protocol version, capabilities and the settings files read out. |
-| `initialized` | lsdocs | Notification, once every plugin has started: the collections this plugin writes that no configured plugin reads (`unread`), so it can skip them. Requests follow. |
+| `initialize` | lsdocs | Starts the session: the project (with its output directory, `project.output_dir`, and any version request, `project.versioning`), the site, where its `.config/` is and the plugin's stash directory in; protocol version, capabilities and the settings files read out. |
+| `initialized` | lsdocs | Notification, once every plugin has started: the collections this plugin writes that no configured plugin reads (`unread`), so it can skip them, and, when plugins declared output prefixes, the whole prefix (`output_prefix`) and the site as built (`site`, its `base_url` ending in the prefix). Requests follow. |
 | `parse` | lsdocs | A file's path and text in, a document out. |
 | `hook/document` | lsdocs | One hook on one document: the document (and the metadata it reads) in, the changed document, metadata and collection entries out. |
 | `hook/project` | lsdocs | One hook, once, after everything it reads is complete: collection entries, new documents and diagnostics out. |
@@ -49,6 +49,7 @@ changes only add fields and features older peers can ignore.
 | `render.reads`, `render.writes` | The collections its renderer reads (complete before it renders) and writes. |
 | `max_concurrency` | How many requests it handles at once. |
 | `cache` | That its results may be cached, and a key for any other input. |
+| `output_prefix` | A folder the whole build is written under, such as a version (`2.1`); see "Output prefixes" below. |
 | `defines` | The node kinds, directives and roles it defines. Parsers make `directive` and `role` nodes of the directives and roles; a hook reads them as `directive` and `role` items (see "Syntax extensions" in the specification). |
 
 ## Data items
@@ -112,4 +113,36 @@ Two collections are lsdocs's own: `pages` (one entry per rendered page,
 which `index` and `audit` hooks read) and `files` (`{path, content}` entries
 lsdocs writes into the output directory). A file's content is bytes, or
 a path in the plugin's **stash**, a directory lsdocs gives each plugin
-for files too large to send.
+for files too large to send. A `files` entry with `base: "outside"` is
+written outside the build's output prefix (below).
+
+## Output prefixes
+
+A plugin may declare an `output_prefix` capability at `initialize`: a
+folder that the whole build is written under. The `versions` plugin
+declares the version being built, so `lsdocs build version 2.1` writes
+the site to `site/2.1/`; a translation plugin could declare `fr`.
+Prefixes are joined in config order, the first outermost (`fr/2.1/`).
+lsdocs then:
+
+- writes every page, copied file and `files` entry under the whole
+  prefix; `pages` paths stay relative to it;
+- sends `initialized` with the whole prefix (`output_prefix`) and the
+  site as built (`site`, its `base_url` ending in the prefix and `/`): a
+  plugin that builds URLs uses this site, not `initialize`'s;
+- writes a `files` entry with `base: "outside"` relative to the folder
+  its writer's own prefix sits in (next to `2.1/`), which is how
+  `versions.json` and alias folders are written; a plugin without a
+  prefix of its own cannot write one (an error diagnostic);
+- keeps what it wrote per prefix, so building `2.0` after `2.1` deletes
+  nothing of `2.1`'s.
+
+`lsdocs build version VERSION` sends every plugin a **version request**,
+`project.versioning` (`{aliases, default, title}`, what was given), and
+sets `project.version`. It names no plugin: after startup, lsdocs checks
+that some plugin declared a prefix equal to the version, and fails the
+build otherwise. A plugin that builds versions declares that prefix from
+`project.version` and reads the request; one that does not ignores it.
+The SDKs declare a prefix with `Plugin::output_prefix` (Rust) and read
+the adjusted site and prefix from `Context::site()` and
+`Context::output_prefix()`.

@@ -167,7 +167,8 @@ in the entry; `ctx.stash().read(&file)` reads one back.
   reads (complete before it renders) and writes to.
 
 The `Context` gives the project (`ctx.project()`: its directory and
-source files), the site (`ctx.site()`: title and base URL), where
+source files), the site (`ctx.site()`: title and base URL, the base URL ending in the
+build's output prefix, such as a version's folder, when there is one), where
 settings are (`ctx.config()`: the `.config/` directory and the plugin's
 name) and the
 plugin's settings (`ctx.settings()`), and sends logs (`ctx.info(...)`),

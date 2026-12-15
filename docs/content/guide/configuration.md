@@ -46,14 +46,18 @@ into the project's inventory (see [ext-ref](../plugins/index.md#ext-ref)).
 | Key | Meaning |
 |---|---|
 | `name` | The project's name. |
-| `version` | The version it documents, `"2.1"`. The environment variable `LSDOCS_VERSION` overrides it (a release tag in CI, say). |
+| `version` | The version it documents, `"2.1"`. The environment variable `LSDOCS_VERSION` overrides it (a release tag in CI, say), and `lsdocs build version VERSION` overrides both. |
+
+`lsdocs build version VERSION` builds one version of a versioned site
+into its own folder of the output directory, with the `versions` plugin:
+see [Versioned docs](versions.md).
 
 ## `[site]`
 
 | Key | Meaning |
 |---|---|
 | `title` | The site's title, shown by the HTML theme. |
-| `base_url` | Where the site is served from. An absolute URL (`https://...`) also lets `render-html` write a sitemap. |
+| `base_url` | Where the site is served from. An absolute URL (`https://...`) also lets `render-html` write a sitemap and canonical links. In a versioned build the version's folder is added to it (`https://example.com/docs/2.1/`). |
 
 ## `[build]`
 
@@ -64,7 +68,10 @@ into the project's inventory (see [ext-ref](../plugins/index.md#ext-ref)).
 
 The environment variables `LSDOCS_SOURCE_DIR`, `LSDOCS_OUTPUT_DIR` and
 `LSDOCS_BASE_URL` override these settings, and the command-line flags
-`--source-dir`, `--output-dir` and `--base-url` override both.
+`--source-dir`, `--output-dir` and `--base-url` override both. On
+ReadTheDocs, `READTHEDOCS_CANONICAL_URL` (the version's URL there)
+stands in for `LSDOCS_BASE_URL` when that is not set: it overrides
+`[site] base_url`, and `--base-url` overrides it.
 
 The HTML theme is not chosen here but in render-html's settings
 (`theme = "plain"` in `.config/lsdocs/html/settings.toml`; see

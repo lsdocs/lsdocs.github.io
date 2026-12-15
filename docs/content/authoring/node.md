@@ -62,7 +62,8 @@ being what the format builds in) and `render` (`{ formats, reads,
 writes, handler }`); `plugin.defines({ nodes, directives, roles })`
 declares definitions. Handlers may be `async`. `maxConcurrency` lets
 several requests run at once. The context has `ctx.project` (directory
-and source files), `ctx.site` (title and base URL), `ctx.config` and
+and source files), `ctx.site` (title and base URL, ending in the build's output prefix when
+there is one), `ctx.config` and
 `ctx.settings`, and `ctx.log`, `ctx.progress` and `ctx.diagnostic`.
 
 ## Collections
