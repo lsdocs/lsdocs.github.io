@@ -10,7 +10,7 @@ folder of one output folder, as mkdocs' mike plugin does:
 
 ```text
 site/
-  versions.json     every version built here, newest first
+  versions.json     every version built here, in the order first built
   index.html        redirects to the default version
   latest/           redirect pages, one per page, into 2.1/
   2.1/              the site, as built for 2.1
@@ -51,8 +51,8 @@ it is. `build`'s options (`-c`, `--output-dir`, `--base-url`,
 
 | Option | Meaning |
 |---|---|
-| `--alias NAME` | A name that points at this version, such as `latest` or `stable` (repeatable). Each gets a folder of redirect pages into the version, and moves off any other version that had it. |
-| `--default` | The site root (`site/index.html`) redirects to this version. |
+| `--alias NAME` | A name that points at this version, such as `latest` or `stable` (repeatable). Each gets a folder of redirect pages into the version, and moves off any other version that had it. A rebuild keeps the aliases the version has; taking one away is a hand edit to `versions.json`. |
+| `--default` | The site root (`site/index.html`) redirects to this version. A rebuild of the default version keeps it the default. |
 | `--title TEXT` | The version's label in version pickers (default: the version). |
 
 The same settings can live in `.config/lsdocs/versions/settings.toml`
@@ -69,7 +69,9 @@ title = "2.1 (stable)"
 
 The version and each alias must be one folder name: not empty, `.` or
 `..`, and without `/`, `\` or `:`. An alias may not be the name of
-another version. With the plugin configured, a build without a version
+another version, nor a version the name of another version's alias, and
+a version's folder may not be a symlink (mike's way of making an
+alias): each is an error before anything is written. With the plugin configured, a build without a version
 is an error, and so is `lsdocs build version` without a plugin that
 builds versions.
 
@@ -88,11 +90,14 @@ name. The [protocol](../reference/protocol.md#output-prefixes) says how.
   the start of each build: a file that is not a list of versions stops
   the build and is left as it is.
 - **An alias folder per alias**, `latest/`: a redirect page for each HTML
-  page, into the same page of the version. The folder is replaced on
-  every build that has the alias (a symlink there, mike's way of making
+  page, into the same page of the version. A version keeps its aliases
+  when rebuilt without `--alias`. The folder is replaced on every build
+  that has the alias (a symlink there, mike's way of making
   aliases, is removed, never followed). Pages that are not HTML, such as
   a PDF build's, get no alias page.
-- **`index.html`** with `--default`: a redirect to the version.
+- **`index.html`** with `--default`: a redirect to the version. A
+  rebuild of that version keeps it, until another version is built
+  with `--default`.
 
 Removing a version is done by hand: delete its folder and its entry in
 `versions.json`.
@@ -108,7 +113,10 @@ Since each build adds to the output folder, CI starts from the site as
 published. This workflow keeps the site in a `gh-pages` branch (create
 it once, empty: `git switch --orphan gh-pages && git commit
 --allow-empty -m site && git push origin gh-pages`) and builds a version
-for each tag `v*`:
+for each tag `v*`, one folder per minor release (`v2.1.3` goes to
+`2.1/`). Only the newest tag takes `latest` and the site root, so a
+fix released for an older line (`v2.0.5` after `v2.1.0`) leaves them
+where they are:
 
 ```yaml
 # .github/workflows/docs.yml
@@ -125,6 +133,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # every tag, to find the newest
       # The published site, into the output folder.
       - uses: actions/checkout@v4
         with:
@@ -134,10 +144,16 @@ jobs:
       - name: Build
         run: |
           version="${GITHUB_REF_NAME#v}"
+          version="${version%.*}" # 2.1.3 -> 2.1
+          newest=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          flags=()
+          if [ "$GITHUB_REF_NAME" = "$newest" ]; then
+            flags=(--alias latest --default)
+          fi
           # Start the version's folder afresh: a rebuilt version keeps
           # no files its previous build had and this one does not.
           rm -rf "site/$version"
-          lsdocs build -W version "$version" --alias latest --default
+          lsdocs build -W version "$version" "${flags[@]}"
       - name: Publish
         working-directory: site
         run: |
