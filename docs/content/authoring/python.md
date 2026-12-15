@@ -46,7 +46,7 @@ lsdocs runs it as `python -m shout` in the project directory (set
 | Decorator | Handles |
 |---|---|
 | `@plugin.parse(extensions=["txt"], directives=..., roles=...)` | Parsing; return the document, or `{"document", "diagnostics"}`. `directives` and `roles`: what the format builds in. |
-| `@plugin.hook(id, scope=..., stage=..., reads=[...], writes=[...])` | A hook: `Scope.DOCUMENT` (once per document; return the document, or `{"document", "metadata", "entries", "diagnostics"}`) or `Scope.PROJECT` (once; return `{"entries", "documents", "diagnostics"}`). `before=` and `after=` add ordering rules. |
+| `@plugin.hook(id, scope=..., stage=..., reads=[...], writes=[...])` | A hook: `Scope.DOCUMENT` (once per document; return the document, or `{"document", "metadata", "entries", "diagnostics"}`) or `Scope.PROJECT` (once; return `{"entries", "documents", "diagnostics"}`). `priority=` orders it within its stage: 0 to 999, lower first, `Priority.NORMAL` (500) by default; `Priority.FIRST`, `EARLY`, `LATE` and `LAST` name 100, 300, 700 and 900. |
 | `@plugin.render(formats=["html"], reads=..., writes=...)` | Rendering; return a `str` or `bytes`. `reads` and `writes`: the collections the renderer uses. |
 
 A hook declares what it reads and writes, always (`[]` for nothing):
