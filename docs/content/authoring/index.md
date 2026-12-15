@@ -22,8 +22,8 @@ hook of every earlier stage has finished on every document.
 
 | Stage | What belongs in it | Example |
 |---|---|---|
-| `generate` | Generating pages, from the source pages, settings or the environment. | apidoc generates the API pages. |
-| `draft` | Bringing content in: expanding placeholders. | extras expands tab sets and buttons. |
+| `generate` | Generating pages, from the source pages, settings or the environment; then expanding what collectors need to see expanded. | apidoc generates the API pages (500), then extras expands tab sets and buttons (600). |
+| `draft` | Bringing content in: expanding placeholders. | Expanding includes or substitutions. |
 | `edit` | Checking references and turning them into links. | transform-links resolves cross-references. |
 | `layout` | Presentation on the final tree. | transform-nav builds the site navigation. |
 | *(render)* | Each page is rendered. | |
