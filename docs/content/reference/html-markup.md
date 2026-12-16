@@ -28,8 +28,10 @@ body, which is the template's `content`.
 | heading | `<h1>` to `<h6>`, with its `id`. With the `heading_anchors` setting (on by default) it ends with ` <a class="lsd-anchor" href="#id" aria-label="Link to this section">#</a>`. A section's title links to the section's id. |
 | paragraph, list, list item, block quote, thematic break | `p`, `ul`/`ol` (with `start`), `li`, `blockquote`, `hr`. A task list item starts with a disabled `<input type="checkbox">`. |
 | definition list | `<dl class="lsd-definition-list">` with `dt` and `dd`. |
-| table | `<div class="lsd-table"><table>...</table></div>`. The wrapper is what scrolls. Cells are `th` (header rows) or `td`; alignment is a `style="text-align: ..."` on the cell. |
-| figure | `<figure class="lsd-figure" id="...">` with its image and a `<figcaption>`. |
+| table | `<div class="lsd-table"><table>...</table></div>`. The wrapper is what scrolls. Cells are `th` (header rows, and `<th scope="row">` for header cells elsewhere) or `td`, with `colspan` and `rowspan`; alignment is a `style="text-align: ..."` on the cell, by the column the cell starts in. |
+| figure | `<figure class="lsd-figure" id="...">` with its image and a `<figcaption>`. Its `width` is a `style`, its `align` a class `lsd-align-left`, `-center` or `-right`. |
+| image | `<img src="..." alt="...">`, with `title`, its `width` and `height` as a `style`, and its `align` as a class `lsd-align-{left,center,right,top,middle,bottom}`. |
+| subscript, superscript | `sub`, `sup`. |
 
 ## Code
 
@@ -146,8 +148,9 @@ its children, so the table of contents is `lsd-toc` and the list of
 backlinks `lsd-backlinks`. With `html_tag` set, the element is that one
 (a `p`, `h2`, `section`, `aside` or `nav`); with an `id` attribute it has
 that id. An inline custom node (attribute `inline: true`) is a `span`, or
-its `html_tag` (`em`, `kbd`, `abbr`, ...), with the same class scheme
-(`lsd-api-kind`, `lsd-abbr`, ...) and its `title`.
+its `html_tag` (`em`, `kbd`, `abbr`, `cite`, ...), with the same class scheme
+(`lsd-api-kind`, `lsd-abbreviation`, ...), the strings in its `classes`
+attribute as further classes, and its `title`.
 
 A directive no plugin handled and its parser did not parse (an unknown
 one, which lsdocs also reports with an `unhandled-directive` warning) is
