@@ -24,12 +24,12 @@ from. The JSON Schema is `schema/doctree/document.json` in the repository.
 | `code_block` | `language`, `info`, `value` | |
 | `table` | `align` (per column: `none`, `left`, `center`, `right`) | `table_row`s. |
 | `table_row` | `header` | `table_cell`s. |
-| `table_cell` | | Inlines or blocks. |
+| `table_cell` | `colspan`, `rowspan` (left out for 1), `header` (a header cell outside a header row, such as a stub column) | Inlines or blocks. |
 | `thematic_break` | | |
 | `admonition` | `kind` (`note`, `warning`, ...), `title` | Blocks. |
 | `definition_list` | | `definition_term`s, each followed by `definition_description`s. |
 | `footnote_definition` | `label` | Blocks. |
-| `figure` | `id` | An image (or other content), then an optional `caption`. |
+| `figure` | `id`, `width` (a CSS length), `align` (`left`, `center`, `right`) | An image (or other content), then an optional `caption`. |
 | `math` | `value`, `display` | |
 | `raw` | `format` (`html`), `value` | |
 
@@ -38,10 +38,10 @@ from. The JSON Schema is `schema/doctree/document.json` in the repository.
 | Type | Fields | Children |
 |---|---|---|
 | `text` | `value` | |
-| `emphasis`, `strong` | | Inlines. |
+| `emphasis`, `strong`, `subscript`, `superscript` | | Inlines. |
 | `inline_code` | `value` | |
 | `link` | `url`, `title`, `target` | Inlines (none: the target's title is filled in). |
-| `image` | `url`, `alt`, `title` | |
+| `image` | `url`, `alt`, `title`, `width` and `height` (CSS lengths: `200px`, `50%`), `align` (`left`, `center`, `right`, or within the line: `top`, `middle`, `bottom`) | |
 | `line_break` | | |
 | `footnote_reference` | `label` | |
 | `anchor` | `id` | |
@@ -78,7 +78,9 @@ into core nodes or render. Hooks select them as `custom:<kind>`.
 Renderers draw a `custom` node they don't know as a block holding its
 children, or, if its attribute `inline` is `true`, as an inline element
 (`render-html` uses a `span`, or the element `html_tag` names, with
-`title` as its title).
+`title` as its title and the strings in `classes` as extra classes).
+Parsers use this for inline semantics without a core kind, such as
+abbreviations (`html_tag: abbr`) and titles of works (`html_tag: cite`).
 
 ## Links between documents
 
