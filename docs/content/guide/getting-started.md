@@ -44,6 +44,15 @@ warning; warnings do not fail the build unless `-W`
 (`--fail-on-warning`) is given, which fails it after building
 everything.
 
+reStructuredText documents are also checked with rst-linter, configured
+by `rst-linter.toml` files (at the project root, and in any directory
+below it to override settings there). Its findings never fail a build,
+even with `-W`. In a terminal, a build prints one line counting them
+(each one is logged with `-v`); in CI (the `CI` environment variable
+set) or when the output is not a terminal, it prints each one as `info`.
+A finding on the same text as a build warning is always printed after
+it.
+
 Results are cached in `.lsdocs-cache/` next to the configuration, so
 rebuilding unchanged pages is quick. `--no-cache` skips the cache.
 
