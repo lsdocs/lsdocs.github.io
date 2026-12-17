@@ -53,6 +53,15 @@ set) or when the output is not a terminal, it prints each one as `info`.
 A finding on the same text as a build warning is always printed after
 it.
 
+`lsdocs lint` lists the findings at their own severity, with the problems
+the parsers report (syntax errors, unknown roles and directives), but not
+broken links or other build problems. It runs the build up to rendering
+and writes nothing to the output folder. Paths after it (`lsdocs lint
+docs/guide`) limit what it lists. `--fix` applies the fixes that keep the
+meaning and lists what is left; `--format json` prints JSON. It exits with
+1 when something at `--level` (default `warning`) or above is listed, and
+2 when the build fails, so a CI job can run it as a check.
+
 Results are cached in `.lsdocs-cache/` next to the configuration, so
 rebuilding unchanged pages is quick. `--no-cache` skips the cache.
 
