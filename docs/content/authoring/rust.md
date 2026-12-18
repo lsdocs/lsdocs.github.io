@@ -43,13 +43,44 @@ fn main() -> std::process::ExitCode {
 }
 ```
 
-Build it and point the site at the program:
+Build it and point the project at the program:
 
 ```toml
 [[plugins]]
 name = "shout"
 command = ["target/release/shout"]
 ```
+
+`lsdocs_plugin_sdk::main` is the program's command line: no arguments
+(or `run-plugin`) serve the plugin, `--version` prints its version and
+the protocol's, and `--help` lists its commands.
+
+## Commands
+
+A command is a command-line tool the plugin offers, run as
+`lsdocs <name> [args...]` in a project that uses the plugin (see
+[Plugin commands](../guide/configuration.md#plugin-commands)), or as
+`shout <name> [args...]` anywhere:
+
+```rust
+let plugin = Plugin::new("shout", "0.1.0").command(
+    "count",
+    "Count the words in the files given",
+    |args: Vec<String>, cwd: PathBuf, _: &Context| {
+        for name in &args {
+            let text = std::fs::read_to_string(cwd.join(name)).unwrap_or_default();
+            println!("{name} {}", text.split_whitespace().count());
+        }
+        0 // the exit code
+    },
+);
+```
+
+Its handler gets the arguments untouched, the user's working directory
+and the context, may read stdin and print to stdout, and returns the
+exit code. Command names are lowercase letters, digits and `-`, starting
+with a letter. `testing::command_over_pipe(program, params)` runs one in
+a plugin program as lsdocs does, and returns its exit code and output.
 
 ## Hooks
 

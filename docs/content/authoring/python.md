@@ -26,20 +26,47 @@ def shout(params, ctx):
     return doc
 
 if __name__ == "__main__":
-    plugin.serve()
+    plugin.main()
 ```
 
-Use it from the site's configuration:
+Use it from the project's configuration, with the command that starts it:
 
 ```toml
 [[plugins]]
 name = "shout"
-runtime = "python"
-module = "shout"
+command = ["uv", "run", "shout.py"]
 ```
 
-lsdocs runs it as `python -m shout` in the project directory (set
-`LSDOCS_PYTHON` to use another interpreter).
+lsdocs runs the command in the project directory. Any command that
+starts the plugin works: `["python", "shout.py"]`, a package's entry
+point (`["uv", "run", "shout"]`), or a published package
+(`["uvx", "lsdocs-shout"]`).
+
+`plugin.main()` is the program's command line: no arguments (or
+`run-plugin`) serve the plugin, `--version` prints its version and the
+protocol's, and `--help` lists its commands.
+
+## Commands
+
+A command is a command-line tool the plugin offers, run as
+`lsdocs <name> [args...]` in a project that uses the plugin (see
+[Plugin commands](../guide/configuration.md#plugin-commands)), or as
+`python shout.py <name> [args...]` anywhere:
+
+```python
+@plugin.command("count", "Count the words in the files given")
+def count(args, cwd, ctx):
+    for name in args:
+        print(name, len(open(name).read().split()))
+    return 0  # the exit code
+```
+
+Its handler gets the arguments untouched, the user's working directory
+and the context, may read stdin and print to stdout, and returns the
+exit code. Command names are lowercase letters, digits and `-`, starting
+with a letter. `testing.run_command(argv, name, args)` runs one in the
+plugin program `argv` as lsdocs does, and returns its exit code and
+output.
 
 ## Handlers
 

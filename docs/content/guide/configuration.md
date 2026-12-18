@@ -90,15 +90,32 @@ the list only breaks ties (`lsdocs build --graph` prints the order).
 |---|---|
 | `name` | A unique name, used in messages. |
 | `builtin` | A plugin that ships with lsdocs, run inside it (see [Built-in plugins](../plugins/index.md)). |
-| `command` | A program to run, with its arguments: `["./my-plugin", "--fast"]`. |
-| `runtime` | `"python"` with `module` (run as `python -m <module>`), or `"node"` with `entry` (run as `node <entry>`). |
+| `command` | A program to run, with its arguments: `["./my-plugin", "--fast"]`, `["uv", "run", "my-plugin"]`, `["node", "plugin.js"]`. |
 | `transport` | `"stdio"` (the default) or `"pipe"`, for plugins run as programs. |
 | `files` | Glob patterns limiting which source files the plugin handles, relative to the source directory: `["api/**"]`. |
 | `overrides` | Definitions of earlier plugins this one replaces: `[{ directive = "note" }, { role = "ref" }, { node = "custom:x" }]`. |
 
-Each entry has exactly one of `builtin`, `command` and `runtime`. Plugins
-run as programs start in the project directory. `LSDOCS_PYTHON` and
-`LSDOCS_NODE` name the interpreters for the `python` and `node` runtimes.
+Each entry has exactly one of `builtin` and `command`. Plugins run as
+programs start in the project directory.
+
+### Executables in place of built-ins
+
+Each built-in plugin also ships on its own, as an executable named
+`lsdocs-<builtin>` (see [Built-in plugins](../plugins/index.md#executables)
+for where to get each). Its `run-plugin` serves the plugin, so a project
+can use another version than the one built into lsdocs, such as a fix
+not yet in an lsdocs release, or a newer plugin with an older lsdocs:
+
+```toml
+[[plugins]]
+name = "rst"
+command = ["lsdocs-parser-rst", "run-plugin"]
+```
+
+It need not be installed: `command = ["uvx", "lsdocs-parser-rst",
+"run-plugin"]` runs it from PyPI. lsdocs and a plugin work together
+when their protocol versions match (`lsdocs-parser-rst --version` prints
+the plugin's): the same `0.MINOR`, or from 1.0 on the same major version.
 
 ### Definitions and overrides
 
@@ -118,6 +135,33 @@ warning at startup (`<plugin> writes `<name>`, which no configured plugin
 reads; its entries are dropped`), and is told so, so it can skip the
 work. Add the plugin that reads it, or ignore the warning.
 `lsdocs shapes` lists every collection with its writers and readers.
+
+## Plugin commands
+
+A plugin may offer commands: command-line tools of its own, such as
+parser-rst's `rst-linter`. In a project, `lsdocs <name> [args...]` runs
+one:
+
+```sh
+lsdocs rst-linter docs/ --fix
+```
+
+lsdocs finds the plugin of the project that offers `<name>` and runs its
+command with the arguments after the name as they are (`--help` included),
+in the current directory, reading and writing the terminal. lsdocs exits
+with the command's exit code. `lsdocs commands` lists the commands the
+project's plugins offer, with each one's plugin.
+
+The project is the nearest `lsdocs.toml` in the current directory or a
+directory above it. Outside a project there are no plugins to ask: run
+the plugin's executable instead, `lsdocs-parser-rst rst-linter docs/
+--fix`.
+
+An unknown name, or one two plugins offer, exits with 2 and says why. A
+command named like one of lsdocs's own subcommands (`build`, `lint`, ...)
+can't be run through lsdocs, and `lsdocs commands` warns about it. Each
+call starts the project's plugins to ask them, so it takes as long as
+starting them.
 
 ## Plugin settings
 
