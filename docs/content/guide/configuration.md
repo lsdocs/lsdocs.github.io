@@ -149,8 +149,9 @@ lsdocs rst-linter docs/ --fix
 lsdocs finds the plugin of the project that offers `<name>` and runs its
 command with the arguments after the name as they are (`--help` included),
 in the current directory, reading and writing the terminal. lsdocs exits
-with the command's exit code. `lsdocs commands` lists the commands the
-project's plugins offer, with each one's plugin.
+with the command's exit code. Ctrl+C is the command's to handle when its
+plugin runs as a program: lsdocs waits for it to exit. `lsdocs commands`
+lists the commands the project's plugins offer, with each one's plugin.
 
 The project is the nearest `lsdocs.toml` in the current directory or a
 directory above it. Outside a project there are no plugins to ask: run
