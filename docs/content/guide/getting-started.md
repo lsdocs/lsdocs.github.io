@@ -62,6 +62,9 @@ meaning and lists what is left; `--format json` prints JSON. It exits with
 1 when something at `--level` (default `warning`) or above is listed, and
 2 when the build fails, so a CI job can run it as a check.
 
+rst-linter also runs on its own, as a [plugin command](configuration.md#plugin-commands):
+`lsdocs rst-linter docs/ --fix` lints the files given without a build.
+
 Results are cached in `.lsdocs-cache/` next to the configuration, so
 rebuilding unchanged pages is quick. `--no-cache` skips the cache.
 

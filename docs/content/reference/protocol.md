@@ -16,11 +16,12 @@ with JSON Schemas for every message in `schema/` (also served here, under
 
 ## Version
 
-The protocol is at **`1.0-rc.6`**, a release candidate. A release
-candidate must match exactly, so plugins built against it are rebuilt for
-the next candidate and for 1.0. From 1.0 on, plugins and lsdocs work
-together when their major versions match: within a major version,
-changes only add fields and features older peers can ignore.
+The protocol is at **`0.8.0`**, a semver version. lsdocs and a plugin
+work together when their versions are compatible as Cargo's caret
+requirements are: before 1.0, the same `0.MINOR` (`0.8.0` and `0.8.3`,
+not `0.9.0`), since a minor version may break; from 1.0 on, the same
+major version, whose changes only add fields and features older peers
+can ignore.
 
 ## Methods
 
@@ -34,6 +35,7 @@ changes only add fields and features older peers can ignore.
 | `collection` | lsdocs | A complete collection, sent once to each plugin that reads it, before the first hook or render that reads it. |
 | `render` | lsdocs | A document in, the output bytes (and any collection entries) out. |
 | `host/parse` | plugin | Text and a file extension in (optionally a parser's name, a fragment context and where the text comes from), the document or fragment that parser makes out. |
+| `command` | lsdocs | Runs one of the plugin's commands: its name, the arguments as given and the user's working directory in, the exit code out. Sent only over the `pipe` transport, after `initialized`, to a plugin started for it. |
 | `shutdown`, `exit` | lsdocs | Ends the session. |
 | `log`, `progress`, `diagnostics` | plugin | Notifications at any time. |
 | `$/cancel` | either | Cancels a request. |
@@ -50,6 +52,7 @@ changes only add fields and features older peers can ignore.
 | `max_concurrency` | How many requests it handles at once. |
 | `cache` | That its results may be cached, and a key for any other input. |
 | `output_prefix` | A folder the whole build is written under, such as a version (`2.1`); see "Output prefixes" below. |
+| `commands` | The command-line tools it offers, each a `name` (lowercase letters, digits and `-`) and a one-line `summary`; run as `lsdocs <name> [args...]` (see [Plugin commands](../guide/configuration.md#plugin-commands)). A plugin that offers commands supports the `pipe` transport. |
 | `defines` | The node kinds, directives and roles it defines. Parsers make `directive` and `role` nodes of the directives and roles; a hook reads them as `directive` and `role` items (see "Syntax extensions" in the specification). |
 
 ## Data items

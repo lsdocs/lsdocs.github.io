@@ -24,20 +24,44 @@ plugin.hook(
   },
 )
 
-if (require.main === module) plugin.serve()
+if (require.main === module) plugin.main()
 ```
 
-Use it from the site's configuration:
+Use it from the project's configuration, with the command that starts it:
 
 ```toml
 [[plugins]]
 name = "shout"
-runtime = "node"
-entry = "shout.js"
+command = ["node", "shout.js"]
 ```
 
-lsdocs runs it as `node shout.js` (set `LSDOCS_NODE` to use another
-Node.js).
+lsdocs runs the command in the project directory; a published package's
+bin works too (`["npx", "lsdocs-shout"]`).
+
+`plugin.main()` is the program's command line: no arguments (or
+`run-plugin`) serve the plugin, `--version` prints its version and the
+protocol's, and `--help` lists its commands.
+
+## Commands
+
+A command is a command-line tool the plugin offers, run as
+`lsdocs <name> [args...]` in a project that uses the plugin (see
+[Plugin commands](../guide/configuration.md#plugin-commands)), or as
+`node shout.js <name> [args...]` anywhere:
+
+```js
+plugin.command('count', 'Count the words in the files given', (args, cwd, ctx) => {
+  for (const name of args) console.log(name, fs.readFileSync(name, 'utf8').split(/\s+/).length)
+  return 0 // the exit code
+})
+```
+
+Its handler gets the arguments untouched, the user's working directory
+and the context, may read stdin and write to stdout, and returns the
+exit code. Command names are lowercase letters, digits and `-`, starting
+with a letter. `testing.runCommand(argv, name, args)` runs one in the
+plugin program `argv` as lsdocs does, and resolves to its exit code and
+output.
 
 ## Hooks
 

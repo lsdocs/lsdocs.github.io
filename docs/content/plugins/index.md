@@ -6,7 +6,8 @@ nav_order: 2
 # Built-in plugins
 
 These plugins ship with lsdocs and run inside it. Add one with
-`builtin = "<name>"`; `lsdocs init` adds them all, in this order.
+`builtin = "<name>"`; `lsdocs init` adds them all, in this order. Each
+also ships on its own as an executable (see [Executables](#executables)).
 
 Each reads its settings from `.config/lsdocs/<name>/settings.toml` next
 to `lsdocs.toml`, `<name>` being its `name` there (so two instances keep
@@ -18,6 +19,42 @@ Plugins share data through **collections**: named lists of entries any
 plugin may write and any may read (see [the protocol](../reference/protocol.md#collections)).
 The ones these plugins write and read are listed under each; `lsdocs
 shapes` lists them for a project, with the shape of their entries.
+
+## Executables
+
+Each plugin is also an executable, `lsdocs-<builtin>`, for using another
+version than the one built into lsdocs with
+`command = ["lsdocs-<builtin>", "run-plugin"]` (see
+[Configuration](../guide/configuration.md#executables-in-place-of-built-ins)).
+`--version` prints the plugin's version and protocol version; plugin
+commands run as `lsdocs-<builtin> <command> [args...]`. Install it with
+`cargo binstall <crate>`, `pip install <package>` (or run it with `uvx`)
+or `npm install -g <npm package>` (or `npx`):
+
+| Executable | Crate | PyPI | npm |
+|---|---|---|---|
+| `lsdocs-parser-myst`, `lsdocs-parser-pulldown-cmark` | `lsdocs-parser-markdown` | `lsdocs-parser-markdown` | `@lsdocs/parser-markdown` |
+| `lsdocs-parser-rst` | `lsdocs-parser-rst` | `lsdocs-parser-rst` | `@lsdocs/parser-rst` |
+| `lsdocs-sphinx-addons` | `lsdocs-sphinx-addons` | `lsdocs-sphinx-addons` | `@lsdocs/sphinx-addons` |
+| `lsdocs-extras` | `lsdocs-extras-plugin` | `lsdocs-extras` | `@lsdocs/extras` |
+| `lsdocs-apidoc-python` | `lsdocs-apidoc-python` | `lsdocs-apidoc-python` | `@lsdocs/apidoc-python` |
+| `lsdocs-apidoc-typescript` | `lsdocs-apidoc-typescript` | `lsdocs-apidoc-typescript` | `@lsdocs/apidoc-typescript` |
+| `lsdocs-apidoc-rust` | `lsdocs-apidoc-rust` | `lsdocs-apidoc-rust` | `@lsdocs/apidoc-rust` |
+| `lsdocs-apidoc-c`, `lsdocs-apidoc-cpp` | `lsdocs-apidoc-clang` | `lsdocs-apidoc-clang` | `@lsdocs/apidoc-clang` |
+| `lsdocs-ext-ref` | `lsdocs-ext-ref` | `lsdocs-ext-ref` | `@lsdocs/ext-ref` |
+| `lsdocs-ext-links` | `lsdocs-ext-links` | `lsdocs-ext-links` | `@lsdocs/ext-links` |
+| `lsdocs-transform-highlight` | `lsdocs-transform-highlight` | `lsdocs-transform-highlight` | `@lsdocs/transform-highlight` |
+| `lsdocs-transform-links` | `lsdocs-transform-links` | `lsdocs-transform-links` | `@lsdocs/transform-links` |
+| `lsdocs-transform-nav` | `lsdocs-transform-nav` | `lsdocs-transform-nav` | `@lsdocs/transform-nav` |
+| `lsdocs-transform-toc` | `lsdocs-transform-toc` | `lsdocs-transform-toc` | `@lsdocs/transform-toc` |
+| `lsdocs-render-html` | `lsdocs-render-html` | `lsdocs-render-html` | `@lsdocs/render-html` |
+| `lsdocs-versions` | `lsdocs-versions` | `lsdocs-versions` | `@lsdocs/versions` |
+
+Where one package holds two executables, running one without installing
+names the package: `uvx --from lsdocs-parser-markdown lsdocs-parser-myst`,
+`npx -p @lsdocs/parser-markdown lsdocs-parser-myst`. The apidoc
+executables need what their plugins need at run time (libclang; cargo
+and a nightly toolchain for apidoc-rust), as described below.
 
 ## parser-myst
 
