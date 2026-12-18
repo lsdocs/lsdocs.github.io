@@ -50,6 +50,9 @@ A command is a command-line tool the plugin offers, run as
 `node shout.js <name> [args...]` anywhere:
 
 ```js
+const fs = require('node:fs')
+const path = require('node:path')
+
 plugin.command('count', 'Count the words in the files given', (args, cwd, ctx) => {
   for (const name of args) {
     console.log(name, fs.readFileSync(path.resolve(cwd, name), 'utf8').split(/\s+/).length)

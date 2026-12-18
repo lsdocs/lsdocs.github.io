@@ -54,6 +54,8 @@ A command is a command-line tool the plugin offers, run as
 `python shout.py <name> [args...]` anywhere:
 
 ```python
+import os
+
 @plugin.command("count", "Count the words in the files given")
 def count(args, cwd, ctx):
     for name in args:
