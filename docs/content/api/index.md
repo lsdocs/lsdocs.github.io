@@ -7,7 +7,7 @@ nav_order: 5
 
 Each repository documents its own API, generated from its source by the
 API documentation plugins (`apidoc-rust`, `apidoc-python`,
-`apidoc-typescript`, `apidoc-c` and `apidoc-cpp`), and publishes it on
+`apidoc-typescript` and `apidoc-clang`), and publishes it on
 its own site:
 
 - [lsdocs-plugin-sdk](https://lsdocs.github.io/lsdocs-plugin-sdk/): the
@@ -21,4 +21,4 @@ its own site:
   reStructuredText library: `lsdocs_rst` (Python), `@lsdocs/rst`
   (Node.js) and the Rust crate.
 - [lsdocs-apidoc-clang](https://lsdocs.github.io/lsdocs-apidoc-clang/): a
-  sample C and C++ library, documented by `apidoc-c` and `apidoc-cpp`.
+  sample C and C++ library, documented by `apidoc-clang`.
