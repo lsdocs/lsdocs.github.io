@@ -54,15 +54,19 @@ A command is a command-line tool the plugin offers, run as
 `python shout.py <name> [args...]` anywhere:
 
 ```python
+import os
+
 @plugin.command("count", "Count the words in the files given")
 def count(args, cwd, ctx):
     for name in args:
-        print(name, len(open(name).read().split()))
+        with open(os.path.join(cwd, name)) as f:
+            print(name, len(f.read().split()))
     return 0  # the exit code
 ```
 
 Its handler gets the arguments untouched, the user's working directory
-and the context, may read stdin and print to stdout, and returns the
+(resolve paths against it: under lsdocs the plugin runs in the project
+directory) and the context, may read stdin and print to stdout, and returns the
 exit code. Command names are lowercase letters, digits and `-`, starting
 with a letter. `testing.run_command(argv, name, args)` runs one in the
 plugin program `argv` as lsdocs does, and returns its exit code and

@@ -50,14 +50,20 @@ A command is a command-line tool the plugin offers, run as
 `node shout.js <name> [args...]` anywhere:
 
 ```js
+const fs = require('node:fs')
+const path = require('node:path')
+
 plugin.command('count', 'Count the words in the files given', (args, cwd, ctx) => {
-  for (const name of args) console.log(name, fs.readFileSync(name, 'utf8').split(/\s+/).length)
+  for (const name of args) {
+    console.log(name, fs.readFileSync(path.resolve(cwd, name), 'utf8').split(/\s+/).length)
+  }
   return 0 // the exit code
 })
 ```
 
 Its handler gets the arguments untouched, the user's working directory
-and the context, may read stdin and write to stdout, and returns the
+(resolve paths against it: under lsdocs the plugin runs in the project
+directory) and the context, may read stdin and write to stdout, and returns the
 exit code. Command names are lowercase letters, digits and `-`, starting
 with a letter. `testing.runCommand(argv, name, args)` runs one in the
 plugin program `argv` as lsdocs does, and resolves to its exit code and
