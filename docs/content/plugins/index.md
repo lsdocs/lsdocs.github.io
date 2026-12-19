@@ -69,7 +69,7 @@ Built on markdown-it.
 
 Parses `.md` and `.markdown` files as the pulldown-cmark library reads
 them: the same constructs as parser-myst, without directives, roles or
-targets. List one Markdown parser per site.
+targets. List one Markdown parser per project.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -194,7 +194,7 @@ namespace, ...) has two directives (a C or C++ header only the first):
   its members.
 - `<domain>:auto-<construct>` places the generated documentation of the
   item its argument names (`py:auto-class`). An item of another construct
-  is an error; a kind's generic construct takes the finer ones of its
+  is a warning, and nothing is placed; a kind's generic construct takes the finer ones of its
   kind (`py:auto-method` takes a class method, `py:auto-class-method`
   only those).
 
@@ -253,7 +253,7 @@ Settings every apidoc plugin takes, besides its own:
 | `title` | `"<Language> API"` | The title of the index page. |
 | `private` | `false` | Document private items too. |
 | `doc_format` | the language's | The markup of doc comments: the extension of a parser (`rst`, `md`). |
-| `doc_style` | the language's | Doc comment sections (`auto`; `tags` for C and C++): `auto`, `plain`, `google`, `numpy`, `sphinx`, `tags`, `headings`. |
+| `doc_style` | the language's | Doc comment sections (`auto` for Python; `tags` for TypeScript, C and C++; `headings` for Rust): `auto`, `plain`, `google`, `numpy`, `sphinx`, `tags`, `headings`. |
 | `generate` | `true` | Generate pages (off: only the directives and roles). |
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
 
@@ -295,8 +295,8 @@ It brings the `py` domain:
 - **Scope directive:** `py:current-module`.
 - **Roles:** `py:func` (functions and methods of every kind), `py:class`
   and `py:exc` (classes and exceptions), `py:attr` (attributes and
-  properties), `py:data` (variables and constants), `py:const` (constants
-  and attributes), `py:mod`, `py:type` (type aliases), `py:obj`.
+  properties), `py:data` (variables and constants), `py:const` (variables,
+  constants and attributes), `py:mod`, `py:type` (type aliases), `py:obj`.
 - **Aliases:** the role `py:meth` (`py:func`); the directives
   `py:currentmodule` (`py:current-module`), `py:data` (`py:variable`),
   `py:classmethod`, `py:staticmethod`, `py:automodule`, `py:autoclass`,
@@ -532,7 +532,7 @@ of empty links, and can list the pages linking to each page.
 | `check` | `true` | Report links to missing files and anchors. |
 | `backlinks` | `false` | Add a list of the pages linking here to each page. |
 | `backlinks_title` | `"Pages linking here"` | The heading of that list. |
-| `prefer` | `"local"` | Which wins when a name is both this site's and another project's: `"local"` or `"external"`. |
+| `prefer` | `"local"` | Which wins when a name is both this project's and another project's: `"local"` or `"external"`. |
 
 **Resolving.** Plugins that know objects (sphinx-addons, the apidoc
 plugins, ext-ref) write them to the `link-targets` collection; the
@@ -546,7 +546,7 @@ anchor itself. Each entry is a record:
 | `domain` | `string` | `py`, `cpp`, ..., or `std` for labels, terms and documents. |
 | `kind` | `string` | The object type: `function`, `class`, `label`, `doc`, ... |
 | `name` | `string` | The name references use (`os.path.join`, a label). |
-| `target` | `target` | A document and anchor of this site, or an external `url`. |
+| `target` | `target` | A document and anchor of this project, or an external `url`. |
 | `title` | optional `inline` | What an untitled reference shows. |
 | `priority` | optional `integer` | Lower wins among matches (missing is `0`). |
 
@@ -630,7 +630,7 @@ a Sphinx JavaScript inventory's function with apidoc-typescript.
 `` :py:func:`~pkg.mod.f` `` shows `f()`, and an untitled
 `` :ref:`label` `` shows the label's title from the inventory.
 
-**Order.** This site's objects win over an inventory's (transform-links'
+**Order.** This project's objects win over an inventory's (transform-links'
 `prefer` says otherwise); between inventories, the lower priority, then
 the one listed first. A reference nothing resolves is reported as a
 `missing-reference` warning (see [Build](../guide/getting-started.md#build)).
