@@ -6,7 +6,10 @@ nav_order: 2
 # Built-in plugins
 
 These plugins ship with lsdocs and run inside it. Add one with
-`builtin = "<name>"`; `lsdocs init` adds them all, in this order. Each
+`builtin = "<name>"`. `lsdocs init` starts a project with parser-myst,
+parser-rst, sphinx-addons, extras, transform-toc, transform-links,
+transform-nav, transform-highlight and render-html; add the others as
+you need them. Each
 also ships on its own as an executable (see [Executables](#executables)).
 
 Each reads its settings from `.config/lsdocs/<name>/settings.toml` next
@@ -223,14 +226,15 @@ declare is an unknown directive.
 
 **Roles.** `` :py:func:`name` `` (in Markdown, `` {py:func}`name` ``)
 links to an item, generated or documented by hand; `~name` shows only
-its last part, `` :py:func:`text <name>` `` shows `text`. Each role takes
-some object types (`py:attr` takes attributes and properties), and
+its last part, `` :py:func:`text <name>` `` shows `text`. Each role
+takes some object types (`py:attr` takes attributes and properties), and
 `obj` takes any. A name is looked up in the scope the reference is
-written in, then as the end of a qualified name. An untitled reference to
-a callable shows `()` after its name (`area()`) if its role takes some
-callable, so `obj` never does. A reference the domain lacks tries its
-fallback domains, in the same plugin (`cpp` falls back to `c`), on
-written and generated pages alike; one still not found is left to
+written in, then as the end of a qualified name. An untitled reference
+to a function, method or constructor shows `()` after its name
+(`area()`) if its role takes one of those, so `obj` and `macro` links
+never do. A reference the domain lacks tries its fallback domains, in
+the same plugin (`cpp` falls back to `c`), on written and generated
+pages alike; one still not found is left to
 [transform-links](#transform-links): another project's object, through
 [ext-ref](#ext-ref), say.
 
@@ -306,7 +310,7 @@ It brings the `py` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required) | Packages (directories) and modules (`.py`, `.pyi`) to document, relative to the project directory. |
+| `paths` | (required to generate pages) | Packages (directories) and modules (`.py`, `.pyi`) to document, relative to the project directory. |
 
 It takes the [settings of every apidoc plugin](#api-documentation) too;
 its `doc_format` is `rst`. The plugin SDK's [Python API](https://lsdocs.github.io/lsdocs-plugin-sdk/) is made by it.
@@ -342,7 +346,7 @@ It brings the `ts` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required) | Files and directories, relative to the project directory; `{ path = "src/index.ts", module = "my-package" }` names a module. |
+| `paths` | (required to generate pages) | Files and directories, relative to the project directory; `{ path = "src/index.ts", module = "my-package" }` names a module. |
 
 It takes the [settings of every apidoc plugin](#api-documentation) too.
 The plugin SDK's [TypeScript API](https://lsdocs.github.io/lsdocs-plugin-sdk/)
@@ -388,7 +392,7 @@ It brings the `rs` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `crates` | (required) | Crates, relative to the project directory: a crate's directory (or `Cargo.toml`), a JSON file rustdoc wrote, or `{ path, package, features, all_features, no_default_features }`. |
+| `crates` | (required to generate pages) | Crates, relative to the project directory: a crate's directory (or `Cargo.toml`), a JSON file rustdoc wrote, or `{ path, package, features, all_features, no_default_features }`. |
 | `toolchain` | `"nightly-2026-11-14"` | The toolchain cargo runs with (`cargo +<toolchain>`); `""` for cargo as found. |
 | `target_dir` | cargo's | Where cargo builds, relative to the project directory. |
 
@@ -434,10 +438,11 @@ headers is one namespace), classes, structs and unions with their
 fields, methods and constructors, enums, functions and templates,
 variables and constants, typedefs and aliases (a typedef of an anonymous
 struct is that struct) and macros. Overloads are one item with each
-signature. Private and protected members are left out, as are `detail`
-namespaces and comments tagged `@internal`. Names carry no header: C has
-one global namespace and C++ qualifies names by namespaces and classes
-only, so `add` declared in `mylib/foo.h` is `add` (anchor `c.add`).
+signature. Private and protected members, `detail` namespaces and items
+whose comments are tagged `@internal` are left out unless
+`private = true`. Names carry no header: C has one global namespace and
+C++ qualifies names by namespaces and classes only, so `add` declared
+in `mylib/foo.h` is `add` (anchor `c.add`).
 
 Doc comments are Doxygen's (`/** */`, `///`, `//!`, `///<`), in
 Markdown: `@param` / `\param`, `@return`, `@throws`, `@tparam`,
@@ -483,7 +488,7 @@ The `cpp` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required) | Headers and directories, relative to the project directory; a directory is also an include directory. `{ path = "include/lib.h", module = "lib" }` names a header's page (or prefixes a directory's); `{ path, language = "cpp" }` sets the language of every header at or below the path. |
+| `paths` | (required to generate pages) | Headers and directories, relative to the project directory; a directory is also an include directory. `{ path = "include/lib.h", module = "lib" }` names a header's page (or prefixes a directory's); `{ path, language = "cpp" }` sets the language of every header at or below the path. |
 | `extensions` | `{}` | Header extensions (without the dot) and their languages, over the defaults: `{ h = "cpp", inl = "cpp" }`. |
 | `args` | `[]` | Compiler arguments for every header, after `-x c -std=c17` or `-x c++ -std=c++20`: `["-Ithird_party", "-DLIB_API="]`. |
 | `c_args`, `cpp_args` | `[]` | Compiler arguments for C or C++ headers only, after `args`: `cpp_args = ["-std=c++17"]`. |
