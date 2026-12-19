@@ -9,8 +9,8 @@ These plugins ship with lsdocs and run inside it. Add one with
 `builtin = "<name>"`. `lsdocs init` starts a project with parser-myst,
 parser-rst, sphinx-addons, extras, transform-toc, transform-links,
 transform-nav, transform-highlight and render-html; add the others as
-you need them. Each
-also ships on its own as an executable (see [Executables](#executables)).
+you need them. Each also ships on its own as an executable (see
+[Executables](#executables)).
 
 Each reads its settings from `.config/lsdocs/<name>/settings.toml` next
 to `lsdocs.toml`, `<name>` being its `name` there (so two instances keep
@@ -281,7 +281,7 @@ function, method, property, attribute and type alias, its signature and
 its docstring. Docstrings are reStructuredText (or Markdown, with
 `doc_format = "md"`), with Google, NumPy or Sphinx field list sections.
 Names starting with `_` and names a module's `__all__` leaves out are
-private and left out.
+private, and left out unless `private = true`.
 
 It brings the `py` domain:
 
@@ -322,8 +322,8 @@ Documents TypeScript and JavaScript from their source (`.ts`, `.tsx`,
 each module exports (functions, classes, interfaces, type aliases, enums,
 constants, namespaces), with TSDoc / JSDoc comments (Markdown, `@param`,
 `@returns`, `@throws`, `@example`, `@deprecated`; `{@link Name}` links).
-Members marked `private`, `#private` or `@internal` are left out. Its
-pages go under `api/ts`.
+Members marked `private`, `#private` or `@internal` are left out unless
+`private = true`. Its pages go under `api/ts`.
 
 It brings the `ts` domain:
 
@@ -438,11 +438,12 @@ headers is one namespace), classes, structs and unions with their
 fields, methods and constructors, enums, functions and templates,
 variables and constants, typedefs and aliases (a typedef of an anonymous
 struct is that struct) and macros. Overloads are one item with each
-signature. Private and protected members, `detail` namespaces and items
-whose comments are tagged `@internal` are left out unless
-`private = true`. Names carry no header: C has one global namespace and
-C++ qualifies names by namespaces and classes only, so `add` declared
-in `mylib/foo.h` is `add` (anchor `c.add`).
+signature. Private and protected members, `detail`, `details`,
+`internal` and `impl` namespaces, and items whose comments are tagged
+`@internal` or `@private` are left out unless `private = true`. Names
+carry no header: C has one global namespace and C++ qualifies names by
+namespaces and classes only, so `add` declared in `mylib/foo.h` is
+`add` (anchor `c.add`).
 
 Doc comments are Doxygen's (`/** */`, `///`, `//!`, `///<`), in
 Markdown: `@param` / `\param`, `@return`, `@throws`, `@tparam`,
