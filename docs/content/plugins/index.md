@@ -514,8 +514,8 @@ each module exports (functions, classes, interfaces, type aliases, enums,
 constants, namespaces). Doc comments are Markdown with
 [JSDoc's and TSDoc's tags](#doxygen-and-jsdoc-comments), and
 `{@link Name}`, `{@linkcode Name}` and `{@linkplain Name}` are references.
-Members marked `private`, `#private` or `@internal` are left out unless
-`private = true`.
+Members marked `private` or `#private`, and items tagged `@internal`,
+`@private`, `@hidden` or `@ignore`, are left out unless `private = true`.
 
 It brings the `ts` domain:
 
@@ -637,8 +637,11 @@ fields, methods and constructors, enums, functions and templates,
 variables and constants, typedefs and aliases (a typedef of an anonymous
 struct is that struct) and macros. Overloads are one item with each
 signature. Private and protected members, `detail`, `details`,
-`internal` and `impl` namespaces, and items whose comments are tagged
-`@internal` or `@private` are left out unless `private = true`. Names
+`internal` and `impl` namespaces, and items whose comment has a line
+starting with `\private`, are left out unless `private = true`. So is the
+text from `\internal` to `\endinternal`, or to the end of the comment; the
+item too, if that is all of its text or if a line with only `\internal`
+ends the comment. Names
 carry no header: C has one global namespace and C++ qualifies names by
 namespaces and classes only, so `add` declared in `mylib/foo.h` is
 `add` (anchor `c.add`).
