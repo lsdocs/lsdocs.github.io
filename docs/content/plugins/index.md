@@ -205,7 +205,8 @@ reStructuredText parser is configured. It is then part of the page, as if
 written there: its tab sets are tab sets, its `index` entries are in the
 index. Its headings are sections of the page, nested below the heading the
 item is placed under and listed in the page's table of contents, and
-directives work in it, the domain's own included.
+directives work in it, the domain's own included (another apidoc plugin's
+only if that plugin is configured later).
 
 **Directives.** Each of a domain's constructs (a class, a function, a
 namespace, ...) has two directives (a C or C++ header only the first):
@@ -270,9 +271,19 @@ describes is a `link-targets` entry, and every role a
 `link-roles` entry (see [transform-links](#transform-links)), so other
 plugins' references and this project's inventory (ext-ref's) find them.
 
-**Groups.** A group is a name shared by items that belong together. An item
-is put in one where it is documented, by a tag on an unindented line of its
-own in its doc comment:
+**Groups.** A group is a name shared by items that belong together. A page
+places a group with one directive, in place of one for each item, and an
+item added to the group later is on the page too:
+
+````md
+## Helpers
+
+```{py:auto-group} helpers
+```
+````
+
+An item is put in a group where it is documented, by a tag on an unindented
+line of its own in its doc comment:
 
 | `doc_style` | Tag |
 |---|---|
@@ -281,7 +292,9 @@ own in its doc comment:
 
 `@ingroup` separates names by spaces; the others take the rest of the line
 as one name, and are repeated for several groups. Names are case-sensitive.
-The tag is not shown.
+The tag is not shown. Doxygen's group definitions (`\defgroup`,
+`\addtogroup`, `\{` and `\}`) are not read: tag each item, or use the
+setting below.
 
 Items without a tag get their groups from the setting `groups`, which gives
 each group patterns of qualified names, as the language writes them
@@ -297,11 +310,13 @@ helpers = ["shapes.to_*", "shapes.from_*"]
 "File formats" = ["shapes.io.**"]
 ```
 
-`<domain>:auto-group` places the items of a group, in source order. It adds
-no heading or text: write those around it. It takes the `:no-members:`
-option too, for each item it places. On a page it places every item of the
-domain in the group. In a doc comment it places only the members of the item
-documented there, so a module can lay out its own:
+`<domain>:auto-group` places the items of a group, in source order within a
+file (a C or C++ header's macros first). It adds no heading or text: write
+those around it. It takes the `:no-members:` option too, for each item it
+places. On a page it places every item of the domain in the group, except
+one already shown as a member of another it places. In a doc comment it
+places only the members of the item documented there, so a module can lay
+out its own:
 
 ```python
 """Draw shapes.
@@ -322,12 +337,14 @@ def to_px(mm):
 ```
 
 `py:auto-module:: shapes` then shows `to_px` under "Helpers", and after the
-doc comment only the members it does not place, by group or by name.
+doc comment only the members it does not place, by group or by name. With
+`:no-members:`, what the doc comment places is still shown.
 
 An item may be shown in several places. Links to it go to where it is placed
 by name, itself or as a member of an item placed by name; if only groups
 show it, to the first of those pages by source path (case-sensitive). An
-empty group and a pattern no item matches are warnings.
+empty group and a pattern no item matches are warnings; a tag naming a group
+that nothing places is not.
 
 Settings every apidoc plugin takes, besides its own:
 
@@ -448,14 +465,15 @@ methods, the traits a type implements and a trait's implementors. Items of
 private modules are documented where they are re-exported.
 
 Doc comments are Markdown, read by the project's own parser: headings
-(`# Examples`) are sections where they are written, and fenced directives
-are directives. Two things are Rust's own:
+(`# Examples`) are sections where they are written, and directives work.
+Write a directive with colons (`:::{rs:auto-group} helpers`, closed by
+`:::`): rustdoc takes a backtick fence for code, warns about its `{...}`,
+and reads no links in it. Two things are Rust's own:
 
 - Intra-doc links (`` [`Point`] ``) become references to items the plugin
   documents, in any of its crates, and links to other crates' rustdoc pages
-  (the standard library's, or docs.rs). rustdoc takes a fenced directive for
-  code, so a link inside one is a reference only if it is also written
-  outside it; a role (`` {rs:struct}`Point` ``) always works.
+  (the standard library's, or docs.rs). A role (`` {rs:struct}`Point` ``)
+  works too.
 - A fenced code block without a language, or with only the words of Rust's
   documentation tests (`no_run`, `should_panic`), is Rust, and Rust blocks
   are shown without their hidden `# ` lines.
