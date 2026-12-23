@@ -292,7 +292,8 @@ line of its own in its doc comment:
 
 `@ingroup` separates names by spaces; the others take the rest of the line
 as one name, and are repeated for several groups. Names are case-sensitive.
-The tag is not shown. Doxygen's group definitions (`\defgroup`,
+The tag is not shown. An overloaded function is one item: a tag in any
+overload's comment counts, also in one that is not shown. Doxygen's group definitions (`\defgroup`,
 `\addtogroup`, `\{` and `\}`) are not read: tag each item, or use the
 setting below.
 
@@ -468,15 +469,19 @@ Doc comments are Markdown, read by the project's own parser: headings
 (`# Examples`) are sections where they are written, and directives work.
 Write a directive with colons (`:::{rs:auto-group} helpers`, closed by
 `:::`): rustdoc takes a backtick fence for code, warns about its `{...}`,
-and reads no links in it. Two things are Rust's own:
+and reads no links in it. With `doc_format = "rst"`, don't underline a
+heading with `~`, which rustdoc takes for code too. Two things are Rust's
+own:
 
 - Intra-doc links (`` [`Point`] ``) become references to items the plugin
   documents, in any of its crates, and links to other crates' rustdoc pages
   (the standard library's, or docs.rs). A role (`` {rs:struct}`Point` ``)
   works too.
-- A fenced code block without a language, or with only the words of Rust's
-  documentation tests (`no_run`, `should_panic`), is Rust, and Rust blocks
-  are shown without their hidden `# ` lines.
+- A code block without a language, or with only the words of Rust's
+  documentation tests (`no_run`, `ignore (needs a network)`), is Rust, and
+  Rust blocks are shown without their hidden `# ` lines. This goes for
+  fences and `code-block` directives, whose `emphasize-lines` counts the
+  lines shown.
 
 It brings the `rs` domain:
 

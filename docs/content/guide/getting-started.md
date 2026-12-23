@@ -54,8 +54,9 @@ A finding on the same text as a build warning is always printed after
 it.
 
 `lsdocs lint` lists the findings at their own severity, with the problems
-the parsers report (syntax errors, unknown roles and directives), but not
-broken links or other build problems. It runs the build up to rendering
+the parsers report (syntax errors, unknown roles and directives), those in
+the doc comments a page shows included, but not broken links or other
+build problems. It runs the build up to rendering
 and writes nothing to the output folder. Paths after it (`lsdocs lint
 docs/guide`) limit what it lists. `--fix` applies the fixes that keep the
 meaning and lists what is left; `--format json` prints JSON. It exits with
@@ -66,7 +67,8 @@ rst-linter also runs on its own, as a [plugin command](configuration.md#plugin-c
 `lsdocs rst-linter docs/ --fix` lints the files given without a build.
 
 Results are cached in `.lsdocs-cache/` next to the configuration, so
-rebuilding unchanged pages is quick. `--no-cache` skips the cache.
+rebuilding unchanged pages is quick. `--no-cache` skips the cache, and
+what plugins keep in it (the API plugins, what they read from source code).
 
 A build deletes the files the last build wrote to the output directory
 and this one did not (a page whose source is gone, an old theme asset).
