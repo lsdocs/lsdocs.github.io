@@ -68,6 +68,10 @@ MyST's syntax extensions: directives in ```` ```{name} ```` and
 `:::{name}` fences, `` {name}`text` `` roles and `(label)=` targets.
 Built on markdown-it.
 
+In API doc comments it also reads the markup of Doxygen or of JSDoc, as
+the comment's style says: see
+[Doxygen and JSDoc comments](#doxygen-and-jsdoc-comments).
+
 ## parser-pulldown-cmark
 
 Parses `.md` and `.markdown` files as the pulldown-cmark library reads
@@ -288,12 +292,13 @@ line of its own in its doc comment:
 | `doc_style` | Tag |
 |---|---|
 | `plain`, `google`, `numpy`, `sphinx` | `:group: Unit helpers` |
-| `tags` | `@group Unit helpers`, or `@ingroup helpers io` for several groups (`\group` and `\ingroup` too) |
+| `doxygen`, `jsdoc` | `@group Unit helpers`, or `@ingroup helpers io` for several groups (`\group` and `\ingroup` too) |
 
 `@ingroup` separates names by spaces; the others take the rest of the line
 as one name, and are repeated for several groups. Names are case-sensitive.
 The tag is not shown. An overloaded function is one item: a tag in any
-overload's comment counts, also in one that is not shown. Doxygen's group definitions (`\defgroup`,
+overload's comment counts, also in one that is not shown. A tag in a
+code block is code. Doxygen's group definitions (`\defgroup`,
 `\addtogroup`, `\{` and `\}`) are not read: tag each item, or use the
 setting below.
 
@@ -353,7 +358,7 @@ Settings every apidoc plugin takes, besides its own:
 |---|---|---|
 | `private` | `false` | Document private items too. |
 | `doc_format` | the language's | The markup of doc comments: the extension of a parser (`rst`, `md`). |
-| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`) or `tags` (`@param x`). The default is `sphinx` for Python, `tags` for TypeScript, C and C++, and `plain` for Rust. |
+| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`), `doxygen` (`\param x`) or `jsdoc` (`@param x`), the last two [described below](#doxygen-and-jsdoc-comments). The default is `sphinx` for Python, `jsdoc` for TypeScript, `doxygen` for C and C++, and `plain` for Rust. |
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
 | `groups` | none | The groups of items without a group tag: a table from a group's name to patterns of qualified names, as described above. |
 
@@ -369,6 +374,94 @@ paths = [
     { path = "src/shapes/legacy", doc_style = "numpy" },
 ]
 ```
+
+### Doxygen and JSDoc comments
+
+The styles `doxygen` and `jsdoc` (which is TSDoc's too) are for comments
+written with tags:
+
+```c
+/**
+ * Opens a file, like \c fopen.
+ *
+ * \param[in] path  Where it is.
+ * \param mode      How to open it.
+ *
+ * -# It is locked.
+ * -# It is read.
+ *
+ * \retval 0  It is open.
+ * \retval 1  It is locked by another program.
+ */
+int open_file(const char *path, int mode);
+```
+
+They differ in what a tag is and in where its text ends:
+
+| | `doxygen` | `jsdoc` |
+|---|---|---|
+| A tag starts with | `\` or `@` | `@` |
+| Its text ends | at a blank line or the next section tag; what follows is the description again | at the next tag |
+| An unknown tag | is text | titles a section |
+
+A tag in a code block is code.
+
+**Sections of `doxygen`:**
+
+| Tag | Shown as |
+|---|---|
+| `\param`, `\tparam` | Parameters and type parameters. `\param[in]`, `[out]` and `[in,out]` show the direction. |
+| `\return`, `\returns`, `\result` | The return value. |
+| `\retval 0 Text` | A list of return values. |
+| `\throw`, `\throws`, `\exception` | Exceptions. |
+| `\brief`, `\short`, `\details` | The description, in place. |
+| `\note`, `\warning`, `\attention`, `\remark`, `\remarks`, `\pre`, `\post`, `\invariant`, `\todo`, `\bug`, `\test`, `\author`, `\authors`, `\version`, `\date`, `\copyright` | A section of that title (`\pre` is "Precondition", `\post` "Postcondition"). |
+| `\par Title` | A section of that title. |
+| `\since`, `\deprecated`, `\see`, `\sa` | The version, a deprecation notice, "See also". |
+
+**Sections of `jsdoc`:**
+
+| Tag | Shown as |
+|---|---|
+| `@param`, `@arg`, `@argument` | Parameters: `@param {string} [name=me] - Who.` is optional, with the default `me`. |
+| `@typeParam`, `@template` | Type parameters. |
+| `@property`, `@prop` | Attributes. |
+| `@returns`, `@return`, `@yields`, `@yield` | The return value, or what a generator yields. |
+| `@throws`, `@exception` | Exceptions. |
+| `@description`, `@desc`, `@summary`, `@classdesc`, `@file`, `@fileoverview` | The description, in place. |
+| `@example` | An example. With a fenced code block in it, it is Markdown, and text on the tag's line its title; without one, all of it is code. `<caption>` gives either a title. |
+| `@defaultValue`, `@default` | "Default:" and the value. |
+| `@remarks`, `@todo`, `@author`, `@version`, `@license`, `@copyright` | A section of that title. |
+| `@since`, `@deprecated`, `@see` | The version, a deprecation notice, "See also". |
+| `@privateRemarks` | Nothing. |
+| `@public`, `@beta`, `@readonly`, `@class`, `@module` and others that say what the item is | Nothing. |
+
+In an example without a fenced code block, a line that starts with a
+decorator (`@Injectable`) ends the example: put such code in a fence.
+
+**Markup.** With Markdown comments (`doc_format = "md"`),
+[parser-myst](#parser-myst) reads the style's markup besides its own.
+Another parser shows it as text; the sections above don't depend on the
+parser.
+
+For `doxygen`, a command starting with `\` or `@`:
+
+| Written | Shown as |
+|---|---|
+| `\c word`, `\p word` | Inline code. |
+| `\b word` | Strong. |
+| `\e word`, `\em word`, `\a word` | Emphasis. |
+| `\f$ ... \f$`, `\f( ... \f)`, `\f[ ... \f]` | Math, the last on lines of its own. |
+| `\n` | A line break. |
+| `-# text` | A numbered list, nested by indentation. |
+| `\li text`, `\arg text` | A bullet list. |
+| `\code ... \endcode`, `\code{.py}` | A code block, in the item's language if it names none. |
+| `\verbatim ... \endverbatim` | A code block of plain text. |
+
+For `jsdoc`, `{@code text}` is inline code, `{@literal text}` text without
+markup, and `{@label NAME}` nothing. Other inline tags, such as
+`{@inheritDoc}`, stay as written, except the links
+[apidoc-typescript](#apidoc-typescript) reads.
 
 ## apidoc-python
 
@@ -418,8 +511,9 @@ its `doc_format` is `rst` and its `doc_style` is `sphinx`. The plugin SDK's [Pyt
 Documents TypeScript and JavaScript from their source (`.ts`, `.tsx`,
 `.d.ts`, `.js`, ...), types as written, without the type checker: what
 each module exports (functions, classes, interfaces, type aliases, enums,
-constants, namespaces), with TSDoc / JSDoc comments (Markdown, `@param`,
-`@returns`, `@throws`, `@example`, `@deprecated`; `{@link Name}` links).
+constants, namespaces). Doc comments are Markdown with
+[JSDoc's and TSDoc's tags](#doxygen-and-jsdoc-comments), and
+`{@link Name}`, `{@linkcode Name}` and `{@linkplain Name}` are references.
 Members marked `private`, `#private` or `@internal` are left out unless
 `private = true`.
 
@@ -549,11 +643,14 @@ carry no header: C has one global namespace and C++ qualifies names by
 namespaces and classes only, so `add` declared in `mylib/foo.h` is
 `add` (anchor `c.add`).
 
-Doc comments are Doxygen's (`/** */`, `///`, `//!`, `///<`), in
-Markdown: `@param` / `\param`, `@return`, `@throws`, `@tparam`,
-`@deprecated`, `@note` and the like become sections, `\code` blocks code,
-`\c`, `\p`, `\b` and `\e` markup, and `\ref name` and `#name`
-references. An override without a comment shows the overridden method's.
+Doc comments (`/** */`, `/*! */`, `///`, `//!`, `///<`) are Markdown with
+[Doxygen's commands](#doxygen-and-jsdoc-comments), and `\ref name`,
+`\link name text \endlink` and `#name` are references. A code block
+without a language is C or C++, as its header. An override without a
+comment shows the overridden method's. As in Doxygen, a comment holding
+`\file`, `\dir`, `\page`, `\mainpage`, `\name`, `\defgroup`,
+`\addtogroup` or `\weakgroup` is not that of the declaration below it. A
+header's `\file` comment documents the header.
 
 **C from C++.** A C++ reference the `cpp` domain lacks falls back to
 `c`, in pages and doc comments alike, so a C++ doc comment's
