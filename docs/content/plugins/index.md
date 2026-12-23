@@ -203,7 +203,10 @@ for its markup (`doc_format`), whatever the markup of the page: a
 reStructuredText docstring reads as such in a Markdown page, if a
 reStructuredText parser is configured. It is then part of the page, as if
 written there: its tab sets are tab sets, its `index` entries are in the
-index.
+index. Its headings are sections of the page, nested below the heading the
+item is placed under and listed in the page's table of contents, and
+directives work in it, the domain's own included (another apidoc plugin's
+only if that plugin is configured later).
 
 **Directives.** Each of a domain's constructs (a class, a function, a
 namespace, ...) has two directives (a C or C++ header only the first):
@@ -268,14 +271,90 @@ describes is a `link-targets` entry, and every role a
 `link-roles` entry (see [transform-links](#transform-links)), so other
 plugins' references and this project's inventory (ext-ref's) find them.
 
+**Groups.** A group is a name shared by items that belong together. A page
+places a group with one directive, in place of one for each item, and an
+item added to the group later is on the page too:
+
+````md
+## Helpers
+
+```{py:auto-group} helpers
+```
+````
+
+An item is put in a group where it is documented, by a tag on an unindented
+line of its own in its doc comment:
+
+| `doc_style` | Tag |
+|---|---|
+| `plain`, `google`, `numpy`, `sphinx` | `:group: Unit helpers` |
+| `tags` | `@group Unit helpers`, or `@ingroup helpers io` for several groups (`\group` and `\ingroup` too) |
+
+`@ingroup` separates names by spaces; the others take the rest of the line
+as one name, and are repeated for several groups. Names are case-sensitive.
+The tag is not shown. Doxygen's group definitions (`\defgroup`,
+`\addtogroup`, `\{` and `\}`) are not read: tag each item, or use the
+setting below.
+
+Items without a tag get their groups from the setting `groups`, which gives
+each group patterns of qualified names, as the language writes them
+(`shapes.to_px`, `geo::Circle`). `*` stands for any characters within one
+part of a name, `**` across parts:
+
+```toml
+# .config/lsdocs/python/settings.toml
+paths = ["src/shapes"]
+
+[groups]
+helpers = ["shapes.to_*", "shapes.from_*"]
+"File formats" = ["shapes.io.**"]
+```
+
+`<domain>:auto-group` places the items of a group, in source order within a
+file (a C or C++ header's macros first). It adds no heading or text: write
+those around it. It takes the `:no-members:` option too, for each item it
+places. On a page it places every item of the domain in the group, except
+one already shown as a member of another it places. In a doc comment it
+places only the members of the item documented there, so a module can lay
+out its own:
+
+```python
+"""Draw shapes.
+
+Helpers
+-------
+
+These convert between units.
+
+.. py:auto-group:: helpers
+"""
+
+def to_px(mm):
+    """Convert to pixels.
+
+    :group: helpers
+    """
+```
+
+`py:auto-module:: shapes` then shows `to_px` under "Helpers", and after the
+doc comment only the members it does not place, by group or by name. With
+`:no-members:`, what the doc comment places is still shown.
+
+An item may be shown in several places. Links to it go to where it is placed
+by name, itself or as a member of an item placed by name; if only groups
+show it, to the first of those pages by source path (case-sensitive). An
+empty group and a pattern no item matches are warnings; a tag naming a group
+that nothing places is not.
+
 Settings every apidoc plugin takes, besides its own:
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `private` | `false` | Document private items too. |
 | `doc_format` | the language's | The markup of doc comments: the extension of a parser (`rst`, `md`). |
-| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`), `tags` (`@param x`) or `headings` (`# Examples`). The default is `sphinx` for Python, `tags` for TypeScript, C and C++, and `headings` for Rust. |
+| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`) or `tags` (`@param x`). The default is `sphinx` for Python, `tags` for TypeScript, C and C++, and `plain` for Rust. |
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
+| `groups` | none | The groups of items without a group tag: a table from a group's name to patterns of qualified names, as described above. |
 
 An entry of the setting that names the sources (`paths`, or `crates` for
 Rust) may set `doc_format` and `doc_style` for the files under its path.
@@ -382,14 +461,22 @@ scripts and procedural macros.
 
 A module has its structs, enums, unions, traits, functions, macros,
 constants, statics and type aliases, with fields, variants, inherent
-methods, the traits a type implements and a trait's implementors. Doc comments are rustdoc's Markdown: its sections
-(`# Examples`, `# Panics`, `# Errors`, `# Safety`, `# Arguments`) are
-parts of the item, not sections of the page; intra-doc links
-(`` [`Point`] ``) become references to items the plugin documents, in
-any of its crates, and links to other crates' rustdoc pages (the
-standard library's, or docs.rs); code blocks are Rust, without their
-hidden `# ` lines. Items of private modules are documented where they
-are re-exported.
+methods, the traits a type implements and a trait's implementors. Items of
+private modules are documented where they are re-exported.
+
+Doc comments are Markdown, read by the project's own parser: headings
+(`# Examples`) are sections where they are written, and directives work.
+Write a directive with colons (`:::{rs:auto-group} helpers`, closed by
+`:::`): rustdoc takes a backtick fence for code, warns about its `{...}`,
+and reads no links in it. Two things are Rust's own:
+
+- Intra-doc links (`` [`Point`] ``) become references to items the plugin
+  documents, in any of its crates, and links to other crates' rustdoc pages
+  (the standard library's, or docs.rs). A role (`` {rs:struct}`Point` ``)
+  works too.
+- A fenced code block without a language, or with only the words of Rust's
+  documentation tests (`no_run`, `should_panic`), is Rust, and Rust blocks
+  are shown without their hidden `# ` lines.
 
 It brings the `rs` domain:
 
@@ -529,7 +616,8 @@ is elsewhere (Homebrew's `llvm` is not linked into the usual places), set
 
 Writes each page's table of contents as page data: the `toc` metadata, a
 list of `{ id, title, level, children }` entries for the page's sections
-(nested by heading level), which themes show. A first section with a level
+(nested by heading level), which themes show. The sections in the doc
+comments of API items are listed too. A first section with a level
 1 heading is the page title and is not an entry. Pages with nothing to
 list get no `toc`.
 
