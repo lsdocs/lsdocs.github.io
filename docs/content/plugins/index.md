@@ -174,19 +174,36 @@ in reStructuredText and in Markdown alike. It has no settings.
 
 The apidoc plugins (apidoc-python, apidoc-typescript, apidoc-rust and
 apidoc-clang) document an API from its source, and each brings its
-language's **domain**: the directives and roles to document an item by
-hand, place a generated one in a page, and link to one, in
+language's **domain**: the directives and roles to place an item of the
+source in a page, document one by hand, and link to one, in
 reStructuredText and Markdown alike. A plugin hosts one language, or
 several that live together in source: apidoc-clang hosts C and C++,
 with the `c` and `cpp` domains.
 
-They generate a page per module (or header) under `output`, each item a
-section with its signature and its doc comment, and an index page
-listing the modules. Doc comments are parsed by the project's parser for
-their markup (`doc_format`), so Markdown or reStructuredText in them
-becomes part of the page, and split into sections (parameters, returns,
-raises, ...) by `doc_style`. In a plugin of several languages, a domain
-without items gets no pages, not even an index page.
+You write the pages, and say where each item goes: the plugins read the
+source and generate no pages of their own. A page of Python API, in
+Markdown:
+
+````md
+# Shapes
+
+Every shape has an area.
+
+```{py:auto-class} shapes.Circle
+```
+
+```{py:auto-function} shapes.distance
+```
+````
+
+An item is placed with its signature, its doc comment and its members. A
+doc comment is split into sections (parameters, returns, raises, ...) by
+its style (`doc_style`), and its text is parsed by the project's parser
+for its markup (`doc_format`), whatever the markup of the page: a
+reStructuredText docstring reads as such in a Markdown page, if a
+reStructuredText parser is configured. It is then part of the page, as if
+written there: its tab sets are tab sets, its `index` entries are in the
+index.
 
 **Directives.** Each of a domain's constructs (a class, a function, a
 namespace, ...) has two directives (a C or C++ header only the first):
@@ -195,8 +212,10 @@ namespace, ...) has two directives (a C or C++ header only the first):
   argument (`py:class-method`, `cpp:enum-class`). Its content may hold
   the constructs inside it: a `py:class` its methods, a `cpp:namespace`
   its members.
-- `<domain>:auto-<construct>` places the generated documentation of the
-  item its argument names (`py:auto-class`). An item of another construct
+- `<domain>:auto-<construct>` places the item of the source its argument
+  names (`py:auto-class`), with its members unless it has the
+  `:no-members:` option. A module's members are not its submodules: place
+  each one. An item of another construct
   is a warning, and nothing is placed; a kind's generic construct takes the finer ones of its
   kind (`py:auto-method` takes a class method, `py:auto-class-method`
   only those).
@@ -225,7 +244,7 @@ the directives and roles its plugin lists below: a name it does not
 declare is an unknown directive.
 
 **Roles.** `` :py:func:`name` `` (in Markdown, `` {py:func}`name` ``)
-links to an item, generated or documented by hand; `~name` shows only
+links to an item a page places or documents by hand; `~name` shows only
 its last part, `` :py:func:`text <name>` `` shows `text`. Each role
 takes some object types (`py:attr` takes attributes and properties), and
 `obj` takes any. A name is looked up in the scope the reference is
@@ -233,8 +252,8 @@ written in, then as the end of a qualified name. An untitled reference
 to a function, method or constructor shows `()` after its name
 (`area()`) if its role takes one of those, so `obj` and `macro` links
 never do. A reference the domain lacks tries its fallback domains, in
-the same plugin (`cpp` falls back to `c`), on written and generated
-pages alike; one still not found is left to
+the same plugin (`cpp` falls back to `c`), in pages and doc comments
+alike; one still not found is left to
 [transform-links](#transform-links): another project's object, through
 [ext-ref](#ext-ref), say.
 
@@ -244,8 +263,8 @@ the names they stand for (`py:automodule` for `py:auto-module`,
 for.
 
 **Targets.** Item anchors are `<domain>.<qualified name>` (`py.shapes.Circle`),
-so `ref` and links by anchor reach them too. Every item, generated or
-described by hand, is a `link-targets` entry, and every role a
+so `ref` and links by anchor reach them too. Every item a page places or
+describes is a `link-targets` entry, and every role a
 `link-roles` entry (see [transform-links](#transform-links)), so other
 plugins' references and this project's inventory (ext-ref's) find them.
 
@@ -253,33 +272,32 @@ Settings every apidoc plugin takes, besides its own:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `output` | `"api/<domain>"` | Where the pages go, under the source directory. |
-| `title` | `"<Language> API"` | The title of the index page. |
 | `private` | `false` | Document private items too. |
 | `doc_format` | the language's | The markup of doc comments: the extension of a parser (`rst`, `md`). |
-| `doc_style` | the language's | Doc comment sections (`auto` for Python; `tags` for TypeScript, C and C++; `headings` for Rust): `auto`, `plain`, `google`, `numpy`, `sphinx`, `tags`, `headings`. |
-| `generate` | `true` | Generate pages (off: only the directives and roles). |
+| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`), `tags` (`@param x`) or `headings` (`# Examples`). The default is `sphinx` for Python, `tags` for TypeScript, C and C++, and `headings` for Rust. |
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
 
-In a plugin of several languages, `output` and `title` are set per
-domain, in a table named after it:
+An entry of the setting that names the sources (`paths`, or `crates` for
+Rust) may set `doc_format` and `doc_style` for the files under its path.
+An entry inside another's path with nothing else adds no items, only these
+settings:
 
 ```toml
-# .config/lsdocs/clang/settings.toml
-paths = ["include"]
-
-[cpp]
-output = "api/cxx"
-title = "C++ reference"
+# .config/lsdocs/python/settings.toml
+paths = [
+    "src/shapes",
+    { path = "src/shapes/legacy", doc_style = "numpy" },
+]
 ```
 
 ## apidoc-python
 
 Documents Python packages from their source code, without running or
-importing them: a page per module (under `api/py`) with each class,
-function, method, property, attribute and type alias, its signature and
-its docstring. Docstrings are reStructuredText (or Markdown, with
-`doc_format = "md"`), with Google, NumPy or Sphinx field list sections.
+importing them: each module, class, function, method, property,
+attribute and type alias, with its signature and its docstring.
+Docstrings are reStructuredText with Sphinx field lists; set
+`doc_format = "md"` for Markdown, and `doc_style = "google"` or
+`"numpy"` for those styles' sections.
 Names starting with `_` and names a module's `__all__` leaves out are
 private, and left out unless `private = true`.
 
@@ -310,10 +328,10 @@ It brings the `py` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required to generate pages) | Packages (directories) and modules (`.py`, `.pyi`) to document, relative to the project directory. |
+| `paths` | (required to place items) | Packages (directories) and modules (`.py`, `.pyi`) to document, relative to the project directory; `{ path, doc_format, doc_style }` sets the syntax of the docstrings under a path. |
 
 It takes the [settings of every apidoc plugin](#api-documentation) too;
-its `doc_format` is `rst`. The plugin SDK's [Python API](https://lsdocs.github.io/lsdocs-plugin-sdk/) is made by it.
+its `doc_format` is `rst` and its `doc_style` is `sphinx`. The plugin SDK's [Python API](https://lsdocs.github.io/lsdocs-plugin-sdk/) is made by it.
 
 ## apidoc-typescript
 
@@ -323,7 +341,7 @@ each module exports (functions, classes, interfaces, type aliases, enums,
 constants, namespaces), with TSDoc / JSDoc comments (Markdown, `@param`,
 `@returns`, `@throws`, `@example`, `@deprecated`; `{@link Name}` links).
 Members marked `private`, `#private` or `@internal` are left out unless
-`private = true`. Its pages go under `api/ts`.
+`private = true`.
 
 It brings the `ts` domain:
 
@@ -346,7 +364,7 @@ It brings the `ts` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required to generate pages) | Files and directories, relative to the project directory; `{ path = "src/index.ts", module = "my-package" }` names a module. |
+| `paths` | (required to place items) | Files and directories, relative to the project directory; `{ path = "src/index.ts", module = "my-package" }` names a module, and `{ path, doc_format, doc_style }` sets the syntax of the doc comments under a path. |
 
 It takes the [settings of every apidoc plugin](#api-documentation) too.
 The plugin SDK's [TypeScript API](https://lsdocs.github.io/lsdocs-plugin-sdk/)
@@ -362,10 +380,9 @@ wrote. Types, paths and re-exports are rustdoc's, so they are exact;
 like `cargo doc`, it builds the crate's dependencies and runs its build
 scripts and procedural macros.
 
-A page per module (under `api/rs`) has each struct, enum, union, trait,
-function, macro, constant, static and type alias, with fields, variants,
-inherent methods, the traits a type implements and a trait's
-implementors. Doc comments are rustdoc's Markdown: its sections
+A module has its structs, enums, unions, traits, functions, macros,
+constants, statics and type aliases, with fields, variants, inherent
+methods, the traits a type implements and a trait's implementors. Doc comments are rustdoc's Markdown: its sections
 (`# Examples`, `# Panics`, `# Errors`, `# Safety`, `# Arguments`) are
 parts of the item, not sections of the page; intra-doc links
 (`` [`Point`] ``) become references to items the plugin documents, in
@@ -392,7 +409,7 @@ It brings the `rs` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `crates` | (required to generate pages) | Crates, relative to the project directory: a crate's directory (or `Cargo.toml`), a JSON file rustdoc wrote, or `{ path, package, features, all_features, no_default_features }`. |
+| `crates` | (required to place items) | Crates, relative to the project directory: a crate's directory (or `Cargo.toml`), a JSON file rustdoc wrote, or `{ path, package, features, all_features, no_default_features }`. An entry also takes `doc_format` and `doc_style`, for the doc comments under its path. |
 | `toolchain` | `"nightly-2026-11-14"` | The toolchain cargo runs with (`cargo +<toolchain>`); `""` for cargo as found. |
 | `target_dir` | cargo's | Where cargo builds, relative to the project directory. |
 
@@ -428,13 +445,8 @@ is documented if its extension is mapped or its entry names a
 its language (`-x c -std=c17` or `-x c++ -std=c++20`, then `args`, then
 `c_args` or `cpp_args`), and its items are that language's domain's.
 
-**Pages and names.** Each header is a page of its domain (under `api/c`
-or `api/cpp`), named by its file name with its extension (`geo.hpp`, at
-`api/cpp/geo.hpp.md`, anchor `cpp.geo.hpp`), so it never shares a page
-with a namespace or a type of the same stem; a directory's headers are
-named by their paths in it (`sub/geo.hpp`). A page holds what its header
-declares itself: namespaces (pages of their own; one opened in several
-headers is one namespace), classes, structs and unions with their
+**Items and names.** What a header declares itself is documented:
+namespaces (one opened in several headers is one namespace), classes, structs and unions with their
 fields, methods and constructors, enums, functions and templates,
 variables and constants, typedefs and aliases (a typedef of an anonymous
 struct is that struct) and macros. Overloads are one item with each
@@ -449,11 +461,10 @@ Doc comments are Doxygen's (`/** */`, `///`, `//!`, `///<`), in
 Markdown: `@param` / `\param`, `@return`, `@throws`, `@tparam`,
 `@deprecated`, `@note` and the like become sections, `\code` blocks code,
 `\c`, `\p`, `\b` and `\e` markup, and `\ref name` and `#name`
-references. A header's `@file` comment documents its page; an override
-without a comment shows the overridden method's.
+references. An override without a comment shows the overridden method's.
 
 **C from C++.** A C++ reference the `cpp` domain lacks falls back to
-`c`, on written and generated pages alike, so a C++ doc comment's
+`c`, in pages and doc comments alike, so a C++ doc comment's
 `\ref` reaches a function of a C header. An item in an `extern "C"`
 block of a C++ header (in a namespace there too, but not a record's
 members) is a `cpp` item and also a `c` one, by its unqualified name, at
@@ -462,8 +473,8 @@ find it.
 
 The `c` domain:
 
-- **Constructs:** `header` (a page: `c:header` documents one, and it has
-  no auto directive), and, each with `c:<construct>` and
+- **Constructs:** `header` (`c:header` documents one by hand; it has no
+  auto directive), and, each with `c:<construct>` and
   `c:auto-<construct>`: `function`,
   `struct`, `union`, `enum`, `enumerator`, `member`, `variable`,
   `type-alias`, `macro`. Methods, constructors, destructors and
@@ -489,14 +500,13 @@ The `cpp` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required to generate pages) | Headers and directories, relative to the project directory; a directory is also an include directory. `{ path = "include/lib.h", module = "lib" }` names a header's page (or prefixes a directory's); `{ path, language = "cpp" }` sets the language of every header at or below the path. |
+| `paths` | (required to place items) | Headers and directories, relative to the project directory; a directory is also an include directory. `{ path, language = "cpp" }` sets the language of every header at or below the path, and `{ path, doc_format, doc_style }` the syntax of their doc comments. |
 | `extensions` | `{}` | Header extensions (without the dot) and their languages, over the defaults: `{ h = "cpp", inl = "cpp" }`. |
 | `args` | `[]` | Compiler arguments for every header, after `-x c -std=c17` or `-x c++ -std=c++20`: `["-Ithird_party", "-DLIB_API="]`. |
 | `c_args`, `cpp_args` | `[]` | Compiler arguments for C or C++ headers only, after `args`: `cpp_args = ["-std=c++17"]`. |
-| `c`, `cpp` | | Each domain's `output` (`"api/c"`, `"api/cpp"`) and `title`. |
 
-It takes the [settings of every apidoc plugin](#api-documentation) too,
-`output` and `title` per domain; `primary` is `"c"` or `"cpp"`.
+It takes the [settings of every apidoc plugin](#api-documentation) too;
+`primary` is `"c"` or `"cpp"`.
 lsdocs-apidoc-clang's [C and C++ samples](https://lsdocs.github.io/lsdocs-apidoc-clang/)
 are made by it.
 
