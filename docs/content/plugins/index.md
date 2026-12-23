@@ -416,7 +416,7 @@ A tag in a code block is code.
 | `\throw`, `\throws`, `\exception` | Exceptions. |
 | `\brief`, `\short`, `\details` | The description, in place. |
 | `\note`, `\warning`, `\attention`, `\remark`, `\remarks`, `\pre`, `\post`, `\invariant`, `\todo`, `\bug`, `\test`, `\author`, `\authors`, `\version`, `\date`, `\copyright` | A section of that title (`\pre` is "Precondition", `\post` "Postcondition"). |
-| `\par Title` | A section of that title. |
+| `\par Title` | A section of that title, with the paragraph or code block after it. |
 | `\since`, `\deprecated`, `\see`, `\sa` | The version, a deprecation notice, "See also". |
 
 **Sections of `jsdoc`:**
@@ -436,8 +436,13 @@ A tag in a code block is code.
 | `@privateRemarks` | Nothing. |
 | `@public`, `@beta`, `@readonly`, `@class`, `@module` and others that say what the item is | Nothing. |
 
-In an example without a fenced code block, a line that starts with a
-decorator (`@Injectable`) ends the example: put such code in a fence.
+In an example, a line that starts with a decorator (`@Injectable()`) is
+code, going by its capital letter.
+
+**In both styles,** "See also" takes a list of names and URLs, separated by
+commas, or a sentence: names and URLs become links. An exception's tag may
+leave out the type (`@throws If it fails.`), and sections of one title are
+shown as one.
 
 **Markup.** With Markdown comments (`doc_format = "md"`),
 [parser-myst](#parser-myst) reads the style's markup besides its own.
@@ -514,6 +519,9 @@ each module exports (functions, classes, interfaces, type aliases, enums,
 constants, namespaces). Doc comments are Markdown with
 [JSDoc's and TSDoc's tags](#doxygen-and-jsdoc-comments), and
 `{@link Name}`, `{@linkcode Name}` and `{@linkplain Name}` are references.
+A class and an interface of one name are one item, shown as the class with
+the members of both, and an item exported under another name
+(`export { Shape as Figure }`) is documented by that name.
 Members marked `private` or `#private`, and items tagged `@internal`,
 `@private`, `@hidden` or `@ignore`, are left out unless `private = true`.
 
@@ -648,7 +656,8 @@ namespaces and classes only, so `add` declared in `mylib/foo.h` is
 
 Doc comments (`/** */`, `/*! */`, `///`, `//!`, `///<`) are Markdown with
 [Doxygen's commands](#doxygen-and-jsdoc-comments), and `\ref name`,
-`\link name text \endlink` and `#name` are references. A code block
+`\ref name "title"`, `\link name text \endlink` and `#name` are
+references. A code block
 without a language is C or C++, as its header. An override without a
 comment shows the overridden method's. As in Doxygen, a comment holding
 `\file`, `\dir`, `\page`, `\mainpage`, `\name`, `\defgroup`,
