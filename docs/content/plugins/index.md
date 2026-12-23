@@ -298,9 +298,8 @@ line of its own in its doc comment:
 as one name, and are repeated for several groups. Names are case-sensitive.
 The tag is not shown. An overloaded function is one item: a tag in any
 overload's comment counts, also in one that is not shown. A tag in a
-code block is code. Doxygen's group definitions (`\defgroup`,
-`\addtogroup`, `\{` and `\}`) are not read: tag each item, or use the
-setting below.
+code block is code. In C and C++ headers, Doxygen's `@{ ... @}` puts
+items in a group too (see [apidoc-clang](#apidoc-clang)).
 
 Items without a tag get their groups from the setting `groups`, which gives
 each group patterns of qualified names, as the language writes them
@@ -444,6 +443,31 @@ commas, or a sentence: names and URLs become links. An exception's tag may
 leave out the type (`@throws If it fails.`), and sections of one title are
 shown as one.
 
+**Documentation of another item.** A comment can show what another says:
+
+| `doc_style` | Tag | Puts in |
+|---|---|---|
+| `doxygen` | `\copydoc name` | The other item's documentation. |
+| `doxygen` | `\copybrief name`, `\copydetails name` | Its first paragraph, or the rest. |
+| `jsdoc` | `{@inheritDoc name}` | Its text, `@remarks`, parameters and return value. |
+| `jsdoc` | `{@inheritDoc}`, or a line `@inheritDoc` | The same, of what the item extends, implements or overrides. |
+
+```c
+/** Reads a number of bytes.
+ * \param n  How many. */
+int get(int n);
+
+/** \copydoc get
+ * \note It waits. */
+int get_all(int n);
+```
+
+What a JSDoc comment says itself of a parameter or the return value stands.
+References in the text lead where they do in the other comment. The other
+item's groups are not taken over, and it may be a private one. A name that
+is not found, or that several items have, is a warning. Overloads share the
+comment of the first documented one, also for `\copydoc get(char)`.
+
 **Markup.** With Markdown comments (`doc_format = "md"`),
 [parser-myst](#parser-myst) reads the style's markup besides its own.
 Another parser shows it as text; the sections above don't depend on the
@@ -464,9 +488,8 @@ For `doxygen`, a command starting with `\` or `@`:
 | `\verbatim ... \endverbatim` | A code block of plain text. |
 
 For `jsdoc`, `{@code text}` is inline code, `{@literal text}` text without
-markup, and `{@label NAME}` nothing. Other inline tags, such as
-`{@inheritDoc}`, stay as written, except the links
-[apidoc-typescript](#apidoc-typescript) reads.
+markup, and `{@label NAME}` nothing. Other inline tags stay as written,
+except the links [apidoc-typescript](#apidoc-typescript) reads.
 
 ## apidoc-python
 
@@ -644,13 +667,14 @@ namespaces (one opened in several headers is one namespace), classes, structs an
 fields, methods and constructors, enums, functions and templates,
 variables and constants, typedefs and aliases (a typedef of an anonymous
 struct is that struct) and macros. Overloads are one item with each
-signature. Private and protected members, `detail`, `details`,
-`internal` and `impl` namespaces, and items whose comment has a line
-starting with `\private`, are left out unless `private = true`. So is the
-text from `\internal` to `\endinternal`, or to the end of the comment; the
-item too, if that is all of its text or if a line with only `\internal`
-ends the comment. Names
-carry no header: C has one global namespace and C++ qualifies names by
+signature; private overloads are left out of it. Private and protected
+members, `detail`, `details`, `internal` and `impl` namespaces, and items
+whose comment has a line starting with `\private`, are left out unless
+`private = true`. So is what is between `\cond` and `\endcond`, declarations
+or part of a comment, and the text from `\internal` to `\endinternal`, or to
+the end of the comment; the item too, if that is all of its text or if a
+line with only `\internal` ends the comment.
+Names carry no header: C has one global namespace and C++ qualifies names by
 namespaces and classes only, so `add` declared in `mylib/foo.h` is
 `add` (anchor `c.add`).
 
@@ -663,6 +687,35 @@ comment shows the overridden method's. As in Doxygen, a comment holding
 `\file`, `\dir`, `\page`, `\mainpage`, `\name`, `\defgroup`,
 `\addtogroup` or `\weakgroup` is not that of the declaration below it. A
 header's `\file` comment documents the header.
+
+**Comments away from their item.** A comment that names an item documents
+that item, wherever it is in the header, and not the declaration below it:
+
+```c
+/** \fn int open_file(const char *path)
+ * Opens a file.
+ */
+```
+
+The commands are `\fn`, `\var`, `\def`, `\typedef`, `\class`, `\struct`,
+`\union`, `\enum`, `\namespace` and `\concept`. A name the header does not
+declare is a warning.
+
+**Groups in braces.** The items between `@{` and `@}` (or `\{` and `\}`) are
+in the group of the `\defgroup`, `\addtogroup`, `\weakgroup` or `\ingroup`
+that opens them:
+
+```c
+/** \defgroup io Input and output
+ * @{ */
+int open_file(const char *path);
+int close_file(int file);
+/** @} */
+```
+
+`c:auto-group` places them by the group's name, `io`. The title and text of
+a `\defgroup` are not shown: write them on the page. The members of a class
+or struct in the braces are not in the group on their own.
 
 **C from C++.** A C++ reference the `cpp` domain lacks falls back to
 `c`, in pages and doc comments alike, so a C++ doc comment's
