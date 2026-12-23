@@ -22,8 +22,8 @@ hook of every earlier stage has finished on every document.
 
 | Stage | What belongs in it | Example |
 |---|---|---|
-| `generate` | Generating pages, from the source pages, settings or the environment; then expanding what collectors need to see expanded. | apidoc generates the API pages (500), then extras expands tab sets and buttons (600). |
-| `draft` | Bringing content in: expanding placeholders. | Expanding includes or substitutions. |
+| `generate` | Generating pages, from the source pages, settings or the environment. | A page for each release in a changelog. |
+| `draft` | Bringing content in: expanding placeholders; then collecting what pages hold. | apidoc places doc comments (500), extras expands tab sets and buttons, in doc comments too (600), then sphinx-addons collects labels and index entries (700). |
 | `edit` | Checking references and turning them into links. | transform-links resolves cross-references. |
 | `layout` | Presentation on the final tree. | transform-nav builds the site navigation. |
 | *(render)* | Each page is rendered. | |
@@ -37,8 +37,11 @@ in it, by convention; it does not limit what a hook may write. A hook in
 Generate pages in `generate`, so that every later hook sees them. A
 generated page then reaches every hook of the later stages, and the
 hooks of its own stage at a higher priority than the generator. A page
-that nothing needs to read, such as a sitemap or a glossary, can be
-generated late, in `layout` or as an `index` file.
+made from what the others hold, such as a general index or a glossary,
+is generated late: by a project hook of `draft`, `edit` or `layout`, once
+what it reads is collected (sphinx-addons generates `genindex` in `draft`,
+at 800). Hooks before it do not see it. A sitemap is no page: it is a
+file, written in `index`.
 
 Within a stage, hooks run by **priority**: a number from 0 to 999,
 lower first, 500 if a hook gives none. The SDKs name five: `FIRST`
@@ -48,8 +51,8 @@ configured. Choose by what a hook needs to have happened before it:
 
 | Stage | `EARLY` | `NORMAL` | `LATE` and after |
 |---|---|---|---|
-| `generate` | inputs a generator needs (scanning the source pages) | generators | collectors of every generated page |
-| `draft` | | expanding placeholders | hooks that read what the expansions produced |
+| `generate` | inputs a generator needs (scanning the source pages) | generators | |
+| `draft` | | expanding placeholders | hooks that read what the expansions produced: collectors of what pages hold, then late pages made from it |
 | `edit` | rewriting content (roles and directives into nodes) | | reading final text (titles, headings, inventories), then resolving references against what was collected |
 | `layout` | | presentation | |
 

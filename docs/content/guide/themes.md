@@ -81,7 +81,7 @@ repo_url = "https://github.com/example/project"
 | `extra_css`, `extra_js` | `[]` | Stylesheets and scripts added to every page: paths from the site root, or URLs. |
 | `social` | `[]` | Footer links: `{ icon = "mail", link = "..." }`; `icon` is `link`, `mail`, `rss`, `chat` or `code`, else an image's path or URL. |
 | `footer` | `""` | The footer's text (HTML). |
-| `edit_url` | `""` | An edit-this-page link: a URL with `{path}` for the page's source path. Generated pages, such as API documentation, get none. |
+| `edit_url` | `""` | An edit-this-page link: a URL with `{path}` for the page's source path. Generated pages, such as the general index, get none. |
 | `repo_url` | `""` | A link to the project's repository in the header, next to search. GitHub, GitLab, Codeberg and Bitbucket URLs get their mark, others a generic code icon. |
 
 The theme's stylesheets use cascade layers, so a stylesheet in

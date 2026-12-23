@@ -5,7 +5,7 @@ nav_order: 5
 
 # API reference
 
-Each repository documents its own API, generated from its source by the
+Each repository documents its own API from its source, with the
 API documentation plugins (`apidoc-rust`, `apidoc-python`,
 `apidoc-typescript` and `apidoc-clang`), and publishes it on
 its own site:

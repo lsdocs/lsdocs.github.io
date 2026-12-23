@@ -71,11 +71,35 @@ What a hook reads filters the documents it is sent (a document hook
 reading node kinds gets only the pages holding one), keys its cache, and
 decides which collections it is sent. It does not order it.
 
+## Stages
+
+Every hook runs in a stage, which its declaration names (`stage`). The
+stages run in this order:
+
+| Stage | For |
+|---|---|
+| `generate` | Generating pages, and collecting what the generators need. |
+| `draft` | Bringing content in: expanding placeholders, then collecting what pages hold. |
+| `edit` | Rewriting content, checking references and resolving them. |
+| `layout` | Presentation on the final tree. |
+| `index` | After render: files that point into every page (project hooks only). |
+| `audit` | After render: checks on what goes out (project hooks only). |
+
+Each stage is a barrier: no hook of a stage starts on any document until
+every hook of every earlier stage has finished on every document. That is
+all a stage promises; what belongs in one is a convention, and does not
+limit what a hook may write.
+
+A page generated in `generate` reaches every hook of the later stages. A
+project hook of a later stage before render may generate pages too: a
+**late page**, such as a general index, made from what the other pages
+hold. Every hook after it is sent the page; those before it are not.
+
 ## Ordering
 
 Hooks run in this order:
 
-1. **Stage**: an earlier stage first.
+1. **Stage**: an earlier stage first (see [Stages](#stages)).
 2. **Priority** within a stage: lower first.
 3. **Config order** of their plugins.
 4. The plugin's own order of its hooks.
