@@ -458,9 +458,11 @@ such as a link to nothing, gives the line and column in the source file:
 warning[missing-reference]: C:/geo/include/geo.h:5:4: no target for `c:obj` `nothing`
 ```
 
-It is reported once, however many pages show the comment. If its place in the
-file is not known, as with text from `\copydoc`, it is reported where the item
-is placed.
+The same warning is reported once, however many pages show the comment. One
+that depends on the page, such as for a relative link, is reported for each.
+If the place in the file is not known, as with text from `\copydoc`, a broken
+link is reported on each page that shows the item, and a missing image without
+a place.
 
 Settings every apidoc plugin takes, besides its own:
 
@@ -868,8 +870,8 @@ comment shows the overridden method's. As in Doxygen, a comment holding
 
 The header's [generated page](../guide/api-pages.md) shows it. On a page of
 yours, `c:auto-header` (`cpp:auto-header` for a C++ header) places the header
-with what it declares outside of namespaces, or, with `:no-members:`, its
-comment alone:
+with what it declares outside of namespaces, or, with `:no-members:`, only
+its `#include` line and its comment:
 
 ````md
 ```{c:auto-header} geo/vec.h
@@ -877,8 +879,8 @@ comment alone:
 ```
 ````
 
-The name is the one the header is included by. `c:obj` and `\ref` link to it
-by that name too.
+The name is the one the header is included by. `c:obj` (`cpp:obj` for a C++
+header) and `\ref` link to it by that name too.
 
 **References in comments.** `\ref name`, `\ref name "title"`,
 `\link name text \endlink` and `#name` link to an item, and are a warning
