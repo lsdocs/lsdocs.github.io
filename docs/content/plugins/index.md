@@ -576,6 +576,10 @@ For `doxygen`, a command starting with `\` or `@`:
 | `\li text`, `\arg text` | A bullet list. |
 | `\code ... \endcode`, `\code{.py}` | A code block, in the item's language if it names none. |
 | `\verbatim ... \endverbatim` | A code block of plain text. |
+| `\section name Title`, `\subsection`, `\subsubsection`, `\paragraph` | A heading of level 1 to 4 with the label `name`. Without a title, it is the name. |
+| `\anchor name` | A label: of what follows, when alone on its line, or of that place in the text. |
+
+`\image` is shown as text.
 
 For `jsdoc`, `{@code text}` is inline code, `{@literal text}` text without
 markup, and `{@label NAME}` nothing. Other inline tags stay as written,
@@ -817,14 +821,39 @@ namespaces and classes only, so `add` declared in `mylib/foo.h` is
 `add` (anchor `c.add`).
 
 Doc comments (`/** */`, `/*! */`, `///`, `//!`, `///<`) are Markdown with
-[Doxygen's commands](#doxygen-and-jsdoc-comments), and `\ref name`,
-`\ref name "title"`, `\link name text \endlink` and `#name` are
-references. A code block
+[Doxygen's commands](#doxygen-and-jsdoc-comments). A code block
 without a language is C or C++, as its header. An override without a
 comment shows the overridden method's. As in Doxygen, a comment holding
 `\file`, `\dir`, `\page`, `\mainpage`, `\name`, `\defgroup`,
 `\addtogroup` or `\weakgroup` is not that of the declaration below it. A
-header's `\file` comment documents the header.
+header's `\file` comment documents the header, but its generated page does
+not show it.
+
+**References in comments.** `\ref name`, `\ref name "title"`,
+`\link name text \endlink` and `#name` link to an item, and are a warning
+if there is none. As in Doxygen, plain text links too: `name()`, `::name` and
+`a::b` lead to the item of that name, and stay text if there is none. Names
+are looked up from the item the comment was written for, then outwards.
+
+`\ref` and `\link` also take the name of a `\section`, `\subsection`,
+`\subsubsection`, `\paragraph` or `\anchor` in the comments of any header,
+which wins over an item of that name:
+
+```c
+/** Opens a file. Close it with close_file().
+ *
+ * \section modes Opening modes
+ * The mode is a sum of flags.
+ */
+int open_file(const char *path, int mode);
+
+/** Closes a file. See \ref modes for how it was opened. */
+int close_file(int file);
+```
+
+The labels of pages are not among them. A page links to a section or an
+anchor of a comment with [sphinx-addons](#sphinx-addons)' `ref`:
+`` {ref}`modes` ``.
 
 **Comments away from their item.** A comment that names an item documents
 that item, wherever it is in the header, and not the declaration below it:
@@ -937,7 +966,8 @@ list get no `toc`.
 ## transform-links
 
 Checks links between pages, resolves cross-references, fills in the text
-of empty links, and can list the pages linking to each page.
+of empty links (the title of their target, or the name of an anchor without
+one), and can list the pages linking to each page.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -951,7 +981,8 @@ plugins, ext-ref) write them to the `link-targets` collection; the
 plugins that handle roles turn each reference into a `pending_reference`
 (see [Links between documents](../reference/document-tree.md#links-between-documents)),
 which transform-links resolves. It writes a `std:label` entry for every
-anchor itself. Each entry is a record:
+anchor itself, with `priority` 1: a label declared with that name wins over a
+heading that happens to have it as its id. Each entry is a record:
 
 | Field | Shape | Meaning |
 |---|---|---|
