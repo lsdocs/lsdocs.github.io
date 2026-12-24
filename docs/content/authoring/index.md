@@ -22,7 +22,7 @@ hook of every earlier stage has finished on every document.
 
 | Stage | What belongs in it | Example |
 |---|---|---|
-| `generate` | Generating pages, from the source pages, settings or the environment. | A page for each release in a changelog. |
+| `generate` | Generating pages, from the source pages, settings or the environment. | A page for each release in a changelog (500), then sphinx-addons leaves out what `only` hides (600), and apidoc reads what the pages document (700). |
 | `draft` | Bringing content in: expanding placeholders; then collecting what pages hold. | apidoc places doc comments (500), extras expands tab sets and buttons, in doc comments too (600), then sphinx-addons collects labels and index entries (700). |
 | `edit` | Checking references and turning them into links. | transform-links resolves cross-references. |
 | `layout` | Presentation on the final tree. | transform-nav builds the site navigation. |
@@ -36,7 +36,8 @@ in it, by convention; it does not limit what a hook may write. A hook in
 
 Generate pages in `generate`, so that every later hook sees them. A
 generated page then reaches every hook of the later stages, and the
-hooks of its own stage at a higher priority than the generator. A page
+hooks of its own stage at a higher priority than the generator: at the
+default priority, a generated page may hold apidoc's directives. A page
 made from what the others hold, such as a general index or a glossary,
 is generated late: by a project hook of `draft`, `edit` or `layout`, once
 what it reads is collected (sphinx-addons generates `genindex` in `draft`,

@@ -250,6 +250,53 @@ sets the current scope without documenting anything. A domain has only
 the directives and roles its plugin lists below: a name it does not
 declare is an unknown directive.
 
+**Options.** Every `auto-` directive takes these:
+
+| Option | Meaning |
+|---|---|
+| `:no-members:` | Leave out the members, where the default is to show them. |
+| `:with-summary:` | Put a summary before the members. |
+| `:dialect-preset:` | How the doc comments it shows are written: `plain`, `google`, `numpy`, `sphinx`, `doxygen` or `jsdoc`. |
+| `:with-members:`, `:no-summary:` | The opposites, for where a setting changes the default. |
+
+A summary is a table for each kind of member, submodules included: the
+name, linked to where the member is documented, and the first paragraph of
+its doc comment. For an `auto-group`, it is of the group's items. Without
+the members, it makes an index page:
+
+````md
+```{py:auto-module} shapes
+:no-members:
+:with-summary:
+```
+````
+
+A dialect preset sets the style and the markup of doc comments in one go,
+whatever the settings say. `sphinx` is written in reStructuredText,
+`doxygen` and `jsdoc` in Markdown, and the others in the markup set
+(`doc_format`). It holds for the members too. Which group an item is in, and
+what `\copydoc` copies, go by the settings alone.
+
+The setting `auto_directive_defaults` changes the defaults of `no-members`,
+`with-summary` and `dialect-preset` for all of a plugin's domains, or for
+one, whose own come first:
+
+```toml
+# .config/lsdocs/clang/settings.toml
+paths = ["include"]
+
+[auto_directive_defaults]
+with-summary = true
+
+[auto_directive_defaults.c]
+dialect-preset = "plain"
+```
+
+A preset comes from the first of these that has one: the directive, the
+`doc_style` of the source's own entry (see the settings below), the
+defaults here, the plugin's `doc_style`, the language's default. Unlike a
+directive's preset, one set here counts for groups and `\copydoc` too.
+
 **Roles.** `` :py:func:`name` `` (in Markdown, `` {py:func}`name` ``)
 links to an item a page places or documents by hand; `~name` shows only
 its last part, `` :py:func:`text <name>` `` shows `text`. Each role
@@ -334,8 +381,8 @@ helpers = ["shapes.to_*", "shapes.from_*"]
 
 `<domain>:auto-group` places the items of a group, in source order within a
 file (a C or C++ header's macros first). It adds no heading or text: write
-those around it. It takes the `:no-members:` option too, for each item it
-places. On a page it places every item of the domain in the group, except
+those around it. Its options hold for each item it places, but
+`:with-summary:` is one summary of them all. On a page it places every item of the domain in the group, except
 one already shown as a member of another it places. In a doc comment it
 places only the members of the item documented there, so a module can lay
 out its own:
@@ -377,6 +424,7 @@ Settings every apidoc plugin takes, besides its own:
 | `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`), `doxygen` (`\param x`) or `jsdoc` (`@param x`), the last two [described below](#doxygen-and-jsdoc-comments). The default is `sphinx` for Python, `jsdoc` for TypeScript, `doxygen` for C and C++, and `plain` for Rust. |
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
 | `groups` | none | The groups of items without a group tag: a table from a group's name to patterns of qualified names, as described above. |
+| `auto_directive_defaults` | none | Defaults for the options of the `auto-` directives, for all domains or for one, as described above. |
 
 An entry of the setting that names the sources (`paths`, or `crates` for
 Rust) may set `doc_format` and `doc_style` for the files under its path.
