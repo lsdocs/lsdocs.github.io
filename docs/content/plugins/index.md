@@ -275,6 +275,23 @@ describes is a `link-targets` entry, and every role a
 `link-roles` entry (see [transform-links](#transform-links)), so other
 plugins' references and this project's inventory (ext-ref's) find them.
 
+**Re-exports.** In Python and TypeScript, an item has every name it is
+exported as, and is documented in full under one of them:
+
+- An item of a public module is documented under the name it has there.
+  With `from .shapes import Square` in `geo/__init__.py`, that is
+  `geo.shapes.Square`, and `geo.Square` is another name of it.
+- An item of a private module has the name it is exported as. With
+  `from ._impl import Circle` there, that is `geo.Circle`. If several
+  modules export it, it is in the one with the shortest path.
+
+Directives, roles, patterns of groups and tags such as `\copydoc` take any
+of the names, and links lead to the one place that documents the item. A
+module placed on a page lists what it re-exports: as a link if another
+place shows the item, else as the item itself. An import from another
+package is listed as it is written. The section of each plugin says
+what counts as exported, and [apidoc-rust](#apidoc-rust) follows rustdoc.
+
 **Groups.** A group is a name shared by items that belong together. A page
 places a group with one directive, in place of one for each item, and an
 item added to the group later is on the page too:
@@ -502,6 +519,19 @@ Docstrings are reStructuredText with Sphinx field lists; set
 Names starting with `_` and names a module's `__all__` leaves out are
 private, and left out unless `private = true`.
 
+What a module [re-exports](#api-documentation) is documented too:
+
+- With an `__all__`, the imports it lists. It may be extended (`+=`,
+  `extend`, `append`), also with the `__all__` of a module it imports
+  (`_impl.__all__`).
+- Without one, imports written `import x as x` or `from m import x as x`,
+  and in an `__init__.py` those from its own package.
+- In a stub (`.pyi`) without one, only `x as x` and `from m import *`.
+- Under `if TYPE_CHECKING:`, only what `__all__` lists or `x as x` names.
+
+Other imports are not documented. Modules whose names start with `_` are
+read only for what others export of them.
+
 It brings the `py` domain:
 
 - **Constructs** (each with `py:<construct>` and `py:auto-<construct>`):
@@ -543,10 +573,27 @@ constants, namespaces). Doc comments are Markdown with
 [JSDoc's and TSDoc's tags](#doxygen-and-jsdoc-comments), and
 `{@link Name}`, `{@linkcode Name}` and `{@linkplain Name}` are references.
 A class and an interface of one name are one item, shown as the class with
-the members of both, and an item exported under another name
-(`export { Shape as Figure }`) is documented by that name.
+the members of both. An item exported only under another name
+(`export { Shape as Figure }`) is documented by that name; one exported by
+several, by its own if that is one of them.
 Members marked `private` or `#private`, and items tagged `@internal`,
 `@private`, `@hidden` or `@ignore`, are left out unless `private = true`.
+
+What a module [re-exports](#api-documentation) is documented too
+(`export { x } from "./x"`, `export * from`, `export * as ns from`,
+`import` and then `export`, and `export =`), so the entry file of a package
+is enough:
+
+```toml
+# .config/lsdocs/typescript/settings.toml
+paths = [{ path = "src/index.ts", module = "my-package" }]
+```
+
+The files it exports from are read as well, and what they define is named
+after the package (`my-package.Square`). A file that `paths` names is a
+module of its own, and its items are documented there. Only relative
+specifiers are followed, not path aliases of a `tsconfig.json`. A default
+export without another name is called `default`.
 
 It brings the `ts` domain:
 
