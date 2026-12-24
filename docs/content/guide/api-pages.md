@@ -212,7 +212,7 @@ An item has:
 |---|---|
 | `name`, `qualified_name` | `Circle` and `shapes.Circle`. |
 | `construct` | What it is: `class`, `function`, `class-method`. |
-| `directive` | The directive that places it, `py:auto-class`. None if there is none, as for a header or something from another package. |
+| `directive` | The directive that places it, `py:auto-class`. None if there is none, as for something from another package. |
 | `is_module` | Whether it is a module or namespace. |
 | `private` | Whether it is private (see the setting `private`). |
 | `groups` | The names of its groups. |

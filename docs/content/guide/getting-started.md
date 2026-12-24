@@ -33,7 +33,8 @@ lsdocs build
 ```
 
 writes the site to `site/`. Problems in the pages, such as a link to a
-missing file, are reported with their location; errors make the command
+missing file, are reported with their location. For a problem in a doc
+comment, that is the place in the source code. Errors make the command
 fail. `--config` points at another configuration file, and
 `--output-dir`, `--source-dir` and `--base-url` override the
 configuration.

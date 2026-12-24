@@ -71,9 +71,10 @@ until it is fixed; the server keeps running meanwhile.
 
 Source documents get both kinds. Other files the build reports on get
 the build's diagnostics only, on save: doc comments in code (a
-docstring's lint findings, with their fixes) and files that are
-included into documents but are not documents themselves, which are
-never parsed on their own.
+docstring's broken links, and its lint findings with their fixes) and
+files that are included into documents but are not documents themselves,
+which are never parsed on their own. The build reads these files as they
+are saved; its diagnostics are shown where the text is in the editor.
 
 ## Code actions
 
@@ -102,7 +103,7 @@ them all, as `lsdocs lint --fix` does; its kind is
 
 Completion menus and hover show a directive's or role's
 **description**: Markdown saying what it does. Declarations take an
-optional `description` (protocol `1.0-rc.7`), and so do a directive's
+optional `description`, and so do a directive's
 options, written as an object in place of the option's kind:
 
 ```json
