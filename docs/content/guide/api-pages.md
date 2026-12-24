@@ -42,6 +42,7 @@ toctree (see [sphinx-addons](../plugins/index.md#sphinx-addons)), name
 | Setting in `[pages]` | Default | Meaning |
 |---|---|---|
 | `root` | none | The directory of the pages, in the source directory. Without it no page is generated. |
+| `title` | `"API"` | The title of the page at the root, as plain text. |
 | `split` | `"module"` | What has a page of its own: each `module`; `class`, the types directly in a module too; or `item`, everything directly in a module. |
 | `markup` | `"md"` | The markup of the built-in templates, `md` or `rst`. The project needs a parser for it that reads directives: `parser-myst` or `parser-rst`. |
 | `templates` | none | A directory of [your own templates](#templates), relative to the project directory. |
@@ -67,9 +68,14 @@ templates: the built-in ones always show members, and a summary for each
 module. To change that, use [a template of your own](#templates).
 
 If you use several apidoc plugins, give each a `root` of its own, such as
-`api/python` and `api/rust`. Each root page is titled "API"; to tell them
-apart, [write them yourself](#write-a-page-yourself) or use an `index`
-template.
+`api/python` and `api/rust`, and a `title` that tells them apart in the
+navigation:
+
+```toml
+[pages]
+root = "api/python"
+title = "Python API"
+```
 
 ## Where a page is
 
@@ -216,7 +222,7 @@ An item has:
 A page has `title`, `path` (its source path), `is_module` and `item`. Doc
 comments and signatures are not among these: the directives show them.
 
-Two functions write what differs between Markdown and reStructuredText:
+Four functions write what differs between Markdown and reStructuredText:
 
 - `auto(item)` is the directive that places the item. Its options are
   `members` and `summary`, `true` or `false`, and `preset`, a dialect
@@ -224,9 +230,11 @@ Two functions write what differs between Markdown and reStructuredText:
   [default](../plugins/index.md#api-documentation). It is an error for an
   item without a directive.
 - `link(page)` is a link to a page.
+- `code(text)` is the text as inline code, even if it has backticks.
+- `text(text)` is the text as it is: `__init__` is not made bold, say.
 
 In reStructuredText, the filter `underline` makes a title:
-`{{ item.name | underline("=") }}`.
+`{{ code(item.name) | underline("=") }}`.
 
 ### An example
 
