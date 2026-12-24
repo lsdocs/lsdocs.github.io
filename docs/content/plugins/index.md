@@ -339,6 +339,26 @@ place shows the item, else as the item itself. An import from another
 package is listed as it is written. The section of each plugin says
 what counts as exported, and [apidoc-rust](#apidoc-rust) follows rustdoc.
 
+**Overloads.** An overloaded function (or method, or constructor) is one
+item: one directive places it, and links lead to it. Each overload is shown
+with its own signature and doc comment:
+
+```cpp
+/** Moves by a number of steps.
+ * \param by  How many. */
+void move(int by);
+
+/** Moves by a vector.
+ * \param v  Where to. */
+void move(Vec v);
+void move(Vec v, bool slow);
+```
+
+An overload without a comment is listed with the one before it, as
+`move(Vec v, bool slow)` is here. If only one has a comment, it is shown
+below all the signatures. A summary shows the first comment. An overload
+that is private or internal is left out on its own.
+
 **Groups.** A group is a name shared by items that belong together. A page
 places a group with one directive, in place of one for each item, and an
 item added to the group later is on the page too:
@@ -360,9 +380,8 @@ line of its own in its doc comment:
 
 `@ingroup` separates names by spaces; the others take the rest of the line
 as one name, and are repeated for several groups. Names are case-sensitive.
-The tag is not shown. An overloaded function is one item: a tag in any
-overload's comment counts, also in one that is not shown. A tag in a
-code block is code. In C and C++ headers, Doxygen's `@{ ... @}` puts
+The tag is not shown. A tag in the comment of any overload counts for the
+function. A tag in a code block is code. In C and C++ headers, Doxygen's `@{ ... @}` puts
 items in a group too (see [apidoc-clang](#apidoc-clang)).
 
 Items without a tag get their groups from the setting `groups`, which gives
@@ -532,8 +551,12 @@ int get_all(int n);
 What a JSDoc comment says itself of a parameter or the return value stands.
 References in the text lead where they do in the other comment. The other
 item's groups are not taken over, and it may be a private one. A name that
-is not found, or that several items have, is a warning. Overloads share the
-comment of the first documented one, also for `\copydoc get(char)`.
+is not found, or that several items have, is a warning.
+
+The name of an overloaded function stands for its first documented overload.
+In C++, `\copydoc move(Vec, bool)` names one overload by the types of its
+parameters. If none has them, the first documented one is copied, with a
+warning.
 
 **Markup.** With Markdown comments (`doc_format = "md"`),
 [parser-myst](#parser-myst) reads the style's markup besides its own.
@@ -568,6 +591,12 @@ Docstrings are reStructuredText with Sphinx field lists; set
 `"numpy"` for those styles' sections.
 Names starting with `_` and names a module's `__all__` leaves out are
 private, and left out unless `private = true`.
+
+A function with `@overload`s has their
+[signatures and docstrings](#api-documentation), not the signature of its
+implementation. The implementation's docstring, if there is one, comes first,
+below all the signatures. A class whose `__init__` has `@overload`s is shown
+the same way, with the class's docstring first.
 
 What a module [re-exports](#api-documentation) is documented too:
 
@@ -628,6 +657,8 @@ the members of both. An item exported only under another name
 several, by its own if that is one of them.
 Members marked `private` or `#private`, and items tagged `@internal`,
 `@private`, `@hidden` or `@ignore`, are left out unless `private = true`.
+The implementation of an [overloaded function](#api-documentation) is not
+shown, but its comment is if no overload has one.
 
 What a module [re-exports](#api-documentation) is documented too
 (`export { x } from "./x"`, `export * from`, `export * as ns from`,
@@ -763,8 +794,7 @@ its language (`-x c -std=c17` or `-x c++ -std=c++20`, then `args`, then
 namespaces (one opened in several headers is one namespace), classes, structs and unions with their
 fields, methods and constructors, enums, functions and templates,
 variables and constants, typedefs and aliases (a typedef of an anonymous
-struct is that struct) and macros. Overloads are one item with each
-signature; private overloads are left out of it. Private and protected
+struct is that struct) and macros. Private and protected
 members, `detail`, `details`, `internal` and `impl` namespaces, and items
 whose comment has a line starting with `\private`, are left out unless
 `private = true`. So is what is between `\cond` and `\endcond`, declarations
@@ -796,7 +826,10 @@ that item, wherever it is in the header, and not the declaration below it:
 
 The commands are `\fn`, `\var`, `\def`, `\typedef`, `\class`, `\struct`,
 `\union`, `\enum`, `\namespace` and `\concept`. A name the header does not
-declare is a warning.
+declare is a warning. In C++, parameters after the name of a function say
+which overload the comment is about, by their types: `\fn void move(Vec)`.
+If no overload has them, that is a warning and the comment is not used.
+Without parameters it is about the function, all its overloads included.
 
 **Groups in braces.** The items between `@{` and `@}` (or `\{` and `\}`) are
 in the group of the `\defgroup`, `\addtogroup`, `\weakgroup` or `\ingroup`
