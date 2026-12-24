@@ -9,6 +9,10 @@ under the source directory. Both produce the same document tree, so links,
 tables of contents and the navigation work the same way in either. See
 [reStructuredText](restructuredtext.rst) for what is particular to it.
 
+Any other file there is copied to the output as it is. Two files cannot
+have one address: `setup.md` beside `setup.rst`, or beside a file
+`setup.html`, is an error that names both. Rename or move one of them.
+
 ## Markdown
 
 Markdown is CommonMark with the common extensions:
