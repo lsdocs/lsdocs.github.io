@@ -17,6 +17,8 @@ Python, JavaScript, or any language that can read and write MessagePack.
   accepts.
 - [Writing pages](guide/writing.md): what Markdown and reStructuredText
   give you.
+- [Generating API pages](guide/api-pages.md): a page for each module or
+  class of your source, without writing them.
 - [Themes](guide/themes.md): choose and set up the look of the HTML
   output.
 - [Built-in plugins](plugins/index.md): the plugins that ship with lsdocs

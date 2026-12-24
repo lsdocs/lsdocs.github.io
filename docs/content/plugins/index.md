@@ -184,8 +184,8 @@ reStructuredText and Markdown alike. A plugin hosts one language, or
 several that live together in source: apidoc-clang hosts C and C++,
 with the `c` and `cpp` domains.
 
-You write the pages, and say where each item goes: the plugins read the
-source and generate no pages of their own. A page of Python API, in
+You write the pages and say where each item goes, or have the plugins
+[generate the pages](../guide/api-pages.md). A page of Python API, in
 Markdown:
 
 ````md
@@ -411,8 +411,9 @@ doc comment only the members it does not place, by group or by name. With
 
 An item may be shown in several places. Links to it go to where it is placed
 by name, itself or as a member of an item placed by name; if only groups
-show it, to the first of those pages by source path (case-sensitive). An
-empty group and a pattern no item matches are warnings; a tag naming a group
+show it, to the first of those pages by source path (case-sensitive). In
+both cases a page you write comes before a
+[generated one](../guide/api-pages.md). An empty group and a pattern no item matches are warnings; a tag naming a group
 that nothing places is not.
 
 Settings every apidoc plugin takes, besides its own:
@@ -425,6 +426,7 @@ Settings every apidoc plugin takes, besides its own:
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
 | `groups` | none | The groups of items without a group tag: a table from a group's name to patterns of qualified names, as described above. |
 | `auto_directive_defaults` | none | Defaults for the options of the `auto-` directives, for all domains or for one, as described above. |
+| `pages` | none | Generate the pages of the API: see [Generating API pages](../guide/api-pages.md). |
 
 An entry of the setting that names the sources (`paths`, or `crates` for
 Rust) may set `doc_format` and `doc_style` for the files under its path.
