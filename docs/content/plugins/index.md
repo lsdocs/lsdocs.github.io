@@ -411,8 +411,9 @@ doc comment only the members it does not place, by group or by name. With
 
 An item may be shown in several places. Links to it go to where it is placed
 by name, itself or as a member of an item placed by name; if only groups
-show it, to the first of those pages by source path (case-sensitive). An
-empty group and a pattern no item matches are warnings; a tag naming a group
+show it, to the first of those pages by source path (case-sensitive). In
+both cases a page you write comes before a
+[generated one](../guide/api-pages.md). An empty group and a pattern no item matches are warnings; a tag naming a group
 that nothing places is not.
 
 Settings every apidoc plugin takes, besides its own:

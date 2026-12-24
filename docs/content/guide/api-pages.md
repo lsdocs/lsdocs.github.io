@@ -50,7 +50,7 @@ toctree (see [sphinx-addons](../plugins/index.md#sphinx-addons)), name
 
 `exclude` is about pages only. A class that fits is still shown on the
 page of its module. A module that fits has no page, nor has anything in
-it:
+it. A pattern no item matches is a warning.
 
 ```toml
 [pages]
@@ -59,13 +59,17 @@ split = "class"
 exclude = ["shapes.internal", "shapes.*Error"]
 ```
 
-What the pages show is up to the plugin's other settings: `private` adds
-private items, and
-[`auto_directive_defaults`](../plugins/index.md#api-documentation) changes
-how items are shown, here as elsewhere.
+The plugin's other settings count here too: `private` adds private items,
+and the `dialect-preset` of
+[`auto_directive_defaults`](../plugins/index.md#api-documentation) holds
+for these pages. Whether they show members and summaries is up to the
+templates: the built-in ones always show members, and a summary for each
+module. To change that, use [a template of your own](#templates).
 
 If you use several apidoc plugins, give each a `root` of its own, such as
-`api/python` and `api/rust`.
+`api/python` and `api/rust`. Each root page is titled "API"; to tell them
+apart, [write them yourself](#write-a-page-yourself) or use an `index`
+template.
 
 ## Where a page is
 
@@ -76,15 +80,16 @@ beside that page:
 | Item | Page |
 |---|---|
 | Python module `shapes.util` | `api/shapes/util/index` |
-| Python class `shapes.Circle` | `api/shapes/Circle` |
+| Python class `shapes.Circle`, with `split` `class` or `item` | `api/shapes/Circle` |
 | TypeScript module `io/read` | `api/io/read/index` |
 | Rust module `shapes::util` | `api/shapes/util/index` |
-| C++ class `shapes::Circle` | `api/cpp/shapes/Circle` |
-| C function in `shapes.h` | `api/c/shapes.h/index` |
+| C++ class `shapes::Circle`, with `split` `class` or `item` | `api/cpp/shapes/Circle` |
+| C header `shapes.h` | `api/c/shapes.h/index` |
 
 - apidoc-clang has a directory for each of its languages, `c` and `cpp`.
 - C has no modules, and C++ code may be in no namespace. Such items are on
-  a page for their header, or with `split` in a directory for it.
+  the page of their header. If `split` gives them a page of their own, it is
+  beside that one: `api/c/shapes.h/area`.
 - An item with several names has one page, at the name it is documented
   under (see "Re-exports" in
   [API documentation](../plugins/index.md#api-documentation)).
@@ -110,14 +115,22 @@ Circles are the only shape without corners.
 The generated pages link to it, and so does the navigation. It may be a
 `.md` or an `.rst` file, whatever the `markup`.
 
-You can also place an item on a page elsewhere, in a tutorial say. Then
-both pages show it, and links to it go to the one you wrote.
+If your navigation follows a toctree, the page you write for a module, or
+for the root, needs a toctree of the pages below it. Only generated pages
+list those by themselves.
+
+You can also place an item by name on a page elsewhere, in a tutorial say.
+Then both pages show it, and links to it go to the one you wrote. If your
+page shows it only through an `auto-group`, they go to the generated one.
 
 ## Templates
 
 A template is a [Jinja](https://jinja.palletsprojects.com/en/stable/templates/)
-file that gives the whole text of a page, front matter included. To use
-your own, set `templates` to their directory:
+file that gives the whole text of a page, front matter included. It is read
+by [MiniJinja](https://docs.rs/minijinja/latest/minijinja/syntax/), which
+has Jinja's filters but not Python's methods: write
+`{{ item.name | upper }}`, not `{{ item.name.upper() }}`. To use your own
+templates, set `templates` to their directory:
 
 ```toml
 [pages]
@@ -140,13 +153,14 @@ title: {{ item.name | tojson }}
 [Report a problem](https://example.com/issues/new?title={{ item.qualified_name }})
 ```
 
-For the page of a Python exception, the plugin looks for these, and takes
-the first there is:
+For the page of a Python constant (with `split = "item"`), the plugin
+looks for these, and takes the first there is:
 
-1. `py/exception.md.jinja`: the domain and the construct.
-2. `exception.md.jinja`: the construct in any domain.
-3. `class.md.jinja`: the generic construct of its kind.
-4. `item.md.jinja`: anything.
+1. `py/constant.md.jinja`: the domain and the construct.
+2. `constant.md.jinja`: the construct in any domain.
+3. `variable.md.jinja`: the generic construct of its kind.
+4. `item.md.jinja`: any item but a header. Modules too, if there is no
+   `module` template.
 5. The built-in template.
 
 Each is looked for with `.rst.jinja` too, second unless `markup` is `rst`.
@@ -170,7 +184,8 @@ Part of {{ project.name }} {{ project.version }}.
 
 Templates may include, import and extend others of yours in the same way,
 by their path in the directory. A mistake in a template, an unknown name
-included, stops the build with the file and line.
+included, stops the build with the file and line. Test a value of
+`context` that may be missing with `is defined`.
 
 ### What a template sees
 
@@ -190,13 +205,13 @@ An item has:
 | Name | Value |
 |---|---|
 | `name`, `qualified_name` | `Circle` and `shapes.Circle`. |
-| `construct` | What it is: `class`, `exception`, `class-method`. |
+| `construct` | What it is: `class`, `function`, `class-method`. |
 | `directive` | The directive that places it, `py:auto-class`. None if there is none, as for a header or something from another package. |
 | `is_module` | Whether it is a module or namespace. |
 | `private` | Whether it is private (see the setting `private`). |
 | `groups` | The names of its groups. |
 | `members` | The items directly in it. |
-| `page` | Its generated page, none if it has none. |
+| `page` | The page about it, generated or written in its place; for a re-export, the page that shows the item. None if there is none. |
 
 A page has `title`, `path` (its source path), `is_module` and `item`. Doc
 comments and signatures are not among these: the directives show them.
@@ -217,8 +232,9 @@ In reStructuredText, the filter `underline` makes a title:
 
 This `templates/module.md.jinja`, for `split = "class"`, links to the
 classes of a module by the groups they are in, then to what is in no group,
-submodules included, and shows the members without a page last. A heading
-is left out if nothing would be below it:
+submodules included, and shows the members without a page last (not a
+submodule that `exclude` leaves out). A heading is left out if nothing
+would be below it:
 
 ```jinja
 ---
@@ -244,7 +260,8 @@ title: {{ item.name | tojson }}
 - {{ link(member.page) }}
 {% endfor %}
 
-{% for member in members if member.directive and not member.page %}
+{% for member in members
+   if member.directive and not member.page and not member.is_module %}
 {% if loop.first %}## Members{% endif %}
 
 {{ auto(member) }}
