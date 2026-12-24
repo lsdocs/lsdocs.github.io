@@ -672,9 +672,20 @@ paths = [{ path = "src/index.ts", module = "my-package" }]
 
 The files it exports from are read as well, and what they define is named
 after the package (`my-package.Square`). A file that `paths` names is a
-module of its own, and its items are documented there. Only relative
-specifiers are followed, not path aliases of a `tsconfig.json`. A default
-export without another name is called `default`.
+module of its own, and its items are documented there. A default export
+without another name is called `default`.
+
+Relative specifiers are followed, and path aliases:
+
+- `paths` and `baseUrl` of the nearest `tsconfig.json` or `jsconfig.json`
+  (`export * from "@/shapes"`), with the configs it names in `extends` and
+  `references`. One extended from a package is not read.
+- `imports` of the nearest `package.json` (`export * from "#shapes"`). An
+  entry has to lead to the source, not to compiled files.
+
+Nearest means in the file's directory or above it, up to the root of the
+repository. What is exported from a package is listed as it is written,
+unless `paths` names the package's source files.
 
 It brings the `ts` domain:
 
