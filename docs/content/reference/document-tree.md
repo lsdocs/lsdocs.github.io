@@ -9,7 +9,9 @@ A document is a map with its `source` path (relative to the source
 directory, with `/`), its `metadata` (front matter) and its `children`.
 Nodes are maps with a `type` and that type's fields; every node may have a
 `span`, the byte range (`start`, `end` exclusive) of the source it came
-from. The JSON Schema is `schema/doctree/document.json` in the repository.
+from. What a plugin brings in from another file, such as a doc comment, has
+its place there: the document lists the file in `sources`, and the `span` has
+a `source`, the file's index in that list. The JSON Schema is `schema/doctree/document.json` in the repository.
 
 ## Blocks
 

@@ -131,7 +131,9 @@ one.
 
 Every result may carry diagnostics: a severity (`error` fails the build,
 `warning`, `info`, `hint`), a message, and where the problem is (the
-source file and a byte span in it). Report problems with the content this
+source file and a byte span in it). For a problem with a node, give the node's
+span as it is: lsdocs knows which file it is in, even if another plugin
+brought the node in from a source file. Report problems with the content this
 way; fail the request only when the plugin itself cannot go on.
 
 ## Settings

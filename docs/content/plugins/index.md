@@ -213,7 +213,7 @@ directives work in it, the domain's own included (another apidoc plugin's
 only if that plugin is configured later).
 
 **Directives.** Each of a domain's constructs (a class, a function, a
-namespace, ...) has two directives (a C or C++ header only the first):
+namespace, ...) has two directives:
 
 - `<domain>:<construct>` documents one by hand, its signature as the
   argument (`py:class-method`, `cpp:enum-class`). Its content may hold
@@ -435,6 +435,33 @@ both cases a page you write comes before a
 [generated one](../guide/api-pages.md). An empty group and a pattern no item matches are warnings; a tag naming a group
 that nothing places is not.
 
+**Images.** The images of a doc comment are shown with it: `![A circle](circle.png)`
+in Markdown, `.. image::` and `.. figure::` in reStructuredText, and
+[`\image`](#doxygen-and-jsdoc-comments) in Doxygen comments. The setting
+`image_root` is the directory of those named by a relative path:
+
+```toml
+# .config/lsdocs/python/settings.toml
+paths = ["src/shapes"]
+image_root = "docs/images"
+```
+
+Without it, a relative path is looked up from the page that shows the
+comment. An absolute path always works. An image outside of the docs' source
+directory is copied to `_images/` in the output. An image in raw HTML is not
+looked up.
+
+**Problems in doc comments.** A warning about something a doc comment says,
+such as a link to nothing, gives the line and column in the source file:
+
+```text
+warning[missing-reference]: C:/geo/include/geo.h:5:4: no target for `c:obj` `nothing`
+```
+
+It is reported once, however many pages show the comment. If its place in the
+file is not known, as with text from `\copydoc`, it is reported where the item
+is placed.
+
 Settings every apidoc plugin takes, besides its own:
 
 | Setting | Default | Meaning |
@@ -445,6 +472,7 @@ Settings every apidoc plugin takes, besides its own:
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
 | `groups` | none | The groups of items without a group tag: a table from a group's name to patterns of qualified names, as described above. |
 | `auto_directive_defaults` | none | Defaults for the options of the `auto-` directives, for all domains or for one, as described above. |
+| `image_root` | none | The directory of the images doc comments name by a relative path, itself relative to the project directory or absolute, as described above. |
 | `pages` | none | Generate the pages of the API: see [Generating API pages](../guide/api-pages.md). |
 
 An entry of the setting that names the sources (`paths`, or `crates` for
@@ -578,8 +606,11 @@ For `doxygen`, a command starting with `\` or `@`:
 | `\verbatim ... \endverbatim` | A code block of plain text. |
 | `\section name Title`, `\subsection`, `\subsubsection`, `\paragraph` | A heading of level 1 to 4 with the label `name`. Without a title, it is the name. |
 | `\anchor name` | A label: of what follows, when alone on its line, or of that place in the text. |
+| `\image html file "Caption" width=400px` | On a line of its own, a figure. The caption, `width` and `height` may be left out. |
+| `\image{inline} html file` | An image in the sentence. |
 
-`\image` is shown as text.
+An image for another format than `html`, such as `latex`, is left out. A
+relative path is looked up in [`image_root`](#api-documentation).
 
 For `jsdoc`, `{@code text}` is inline code, `{@literal text}` text without
 markup, and `{@label NAME}` nothing. Other inline tags stay as written,
@@ -825,9 +856,29 @@ Doc comments (`/** */`, `/*! */`, `///`, `//!`, `///<`) are Markdown with
 without a language is C or C++, as its header. An override without a
 comment shows the overridden method's. As in Doxygen, a comment holding
 `\file`, `\dir`, `\page`, `\mainpage`, `\name`, `\defgroup`,
-`\addtogroup` or `\weakgroup` is not that of the declaration below it. A
-header's `\file` comment documents the header, but its generated page does
-not show it.
+`\addtogroup` or `\weakgroup` is not that of the declaration below it.
+
+**A header's own comment.** The comment with `\file` documents the header:
+
+```c
+/** \file
+ * Vectors, and how to add them.
+ */
+```
+
+The header's [generated page](../guide/api-pages.md) shows it. On a page of
+yours, `c:auto-header` (`cpp:auto-header` for a C++ header) places the header
+with what it declares outside of namespaces, or, with `:no-members:`, its
+comment alone:
+
+````md
+```{c:auto-header} geo/vec.h
+:no-members:
+```
+````
+
+The name is the one the header is included by. `c:obj` and `\ref` link to it
+by that name too.
 
 **References in comments.** `\ref name`, `\ref name "title"`,
 `\link name text \endlink` and `#name` link to an item, and are a warning
@@ -897,10 +948,8 @@ find it.
 
 The `c` domain:
 
-- **Constructs:** `header` (`c:header` documents one by hand; it has no
-  auto directive), and, each with `c:<construct>` and
-  `c:auto-<construct>`: `function`,
-  `struct`, `union`, `enum`, `enumerator`, `member`, `variable`,
+- **Constructs**, each with `c:<construct>` and `c:auto-<construct>`:
+  `header`, `function`, `struct`, `union`, `enum`, `enumerator`, `member`, `variable`,
   `type-alias`, `macro`. Methods, constructors, destructors and
   conversion functions are functions, constants variables, and an
   anonymous enum's constants enumerators. C names are global: there is

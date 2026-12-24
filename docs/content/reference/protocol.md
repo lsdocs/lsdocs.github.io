@@ -16,10 +16,10 @@ with JSON Schemas for every message in `schema/` (also served here, under
 
 ## Version
 
-The protocol is at **`0.8.0`**, a semver version. lsdocs and a plugin
+The protocol is at **`0.10.0`**, a semver version. lsdocs and a plugin
 work together when their versions are compatible as Cargo's caret
-requirements are: before 1.0, the same `0.MINOR` (`0.8.0` and `0.8.3`,
-not `0.9.0`), since a minor version may break; from 1.0 on, the same
+requirements are: before 1.0, the same `0.MINOR` (`0.10.0` and `0.10.3`,
+not `0.11.0`), since a minor version may break; from 1.0 on, the same
 major version, whose changes only add fields and features older peers
 can ignore.
 
