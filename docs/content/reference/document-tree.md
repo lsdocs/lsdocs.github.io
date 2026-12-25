@@ -23,7 +23,7 @@ a `source`, the file's index in that list. The JSON Schema is `schema/doctree/do
 | `list` | `ordered`, `start` | `list_item`s. |
 | `list_item` | `checked` (task lists) | Blocks. |
 | `block_quote` | | Blocks. |
-| `code_block` | `language`, `info`, `value` | |
+| `code_block` | `language`, `info`, `value` | None, or inlines with the text of `value`: see [Links in code](#links-in-code). |
 | `table` | `align` (per column: `none`, `left`, `center`, `right`) | `table_row`s. |
 | `table_row` | `header` | `table_cell`s. |
 | `table_cell` | `colspan`, `rowspan` (left out for 1), `header` (a header cell outside a header row, such as a stub column) | Inlines or blocks. |
@@ -106,13 +106,42 @@ A cross-reference that names an object (`:py:func:`, `:ref:`, `:doc:`,
 | `target` | The name as written, title split off. |
 | `scope` | The module or class it was written in, innermost last. |
 | `explicit` | Whether the author gave a title; if not, the resolver may show the target's. |
+| `optional` | Whether it is fine that nothing has the target. |
 | `children` | What to show. |
 
 The plugin that handles a role writes the `pending_reference`, and the
 plugins that know objects write `link-targets` entries; `transform-links`
 matches the two (see [transform-links](../plugins/index.md#transform-links)).
-One left unresolved is reported as `missing-reference` and shown as its
-text.
+One left unresolved is shown as its text, and reported as
+`missing-reference` unless it is `optional`.
+
+### Links in code
+
+A `code_block` whose code has links holds the code twice: as text in
+`value`, and in `children` as `text`, `link` and `pending_reference` nodes
+whose text together is `value`. The apidoc plugins write a signature this
+way, with an optional `pending_reference` for each type it names:
+
+```json
+{
+  "type": "code_block",
+  "language": "python",
+  "value": "area(of: Circle)",
+  "children": [
+    { "type": "text", "value": "area(of: " },
+    {
+      "type": "link",
+      "url": "#py.shapes.Circle",
+      "children": [{ "type": "text", "value": "Circle" }]
+    },
+    { "type": "text", "value": ")" }
+  ]
+}
+```
+
+What needs only the code reads `value`; a plugin that changes `value`
+changes or removes `children` too. `render-html` reads only `value`: its
+pages do not show these links yet.
 
 ## Ids
 
