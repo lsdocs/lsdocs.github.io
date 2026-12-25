@@ -44,6 +44,7 @@ or `npm install -g <npm package>` (or `npx`):
 | `lsdocs-apidoc-typescript` | `lsdocs-apidoc-typescript` | `lsdocs-apidoc-typescript` | `@lsdocs/apidoc-typescript` |
 | `lsdocs-apidoc-rust` | `lsdocs-apidoc-rust` | `lsdocs-apidoc-rust` | `@lsdocs/apidoc-rust` |
 | `lsdocs-apidoc-clang` | `lsdocs-apidoc-clang` | `lsdocs-apidoc-clang` | `@lsdocs/apidoc-clang` |
+| `lsdocs-apidoc-lua` | `lsdocs-apidoc-lua` | `lsdocs-apidoc-lua` | `@lsdocs/apidoc-lua` |
 | `lsdocs-ext-ref` | `lsdocs-ext-ref` | `lsdocs-ext-ref` | `@lsdocs/ext-ref` |
 | `lsdocs-ext-links` | `lsdocs-ext-links` | `lsdocs-ext-links` | `@lsdocs/ext-links` |
 | `lsdocs-transform-highlight` | `lsdocs-transform-highlight` | `lsdocs-transform-highlight` | `@lsdocs/transform-highlight` |
@@ -176,8 +177,8 @@ in reStructuredText and in Markdown alike. It has no settings.
 
 ## API documentation
 
-The apidoc plugins (apidoc-python, apidoc-typescript, apidoc-rust and
-apidoc-clang) document an API from its source, and each brings its
+The apidoc plugins (apidoc-python, apidoc-typescript, apidoc-rust,
+apidoc-clang and apidoc-lua) document an API from its source, and each brings its
 language's **domain**: the directives and roles to place an item of the
 source in a page, document one by hand, and link to one, in
 reStructuredText and Markdown alike. A plugin hosts one language, or
@@ -345,7 +346,8 @@ of the names, and links lead to the one place that documents the item. A
 module placed on a page lists what it re-exports: as a link if another
 place shows the item, else as the item itself. An import from another
 package is listed as it is written. The section of each plugin says
-what counts as exported, and [apidoc-rust](#apidoc-rust) follows rustdoc.
+what counts as exported. [apidoc-rust](#apidoc-rust) follows rustdoc, and
+[apidoc-lua](#apidoc-lua) has rules of its own.
 
 **Overloads.** An overloaded function (or method, or constructor) is one
 item: one directive places it, and links lead to it. Each overload is shown
@@ -478,7 +480,7 @@ Settings every apidoc plugin takes, besides its own:
 |---|---|---|
 | `private` | `false` | Document private items too. |
 | `doc_format` | the language's | The markup of doc comments: the extension of a parser (`rst`, `md`). |
-| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`), `doxygen` (`\param x`) or `jsdoc` (`@param x`), the last two [described below](#doxygen-and-jsdoc-comments). The default is `sphinx` for Python, `jsdoc` for TypeScript, `doxygen` for C and C++, and `plain` for Rust. |
+| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`), `doxygen` (`\param x`) or `jsdoc` (`@param x`), the last two [described below](#doxygen-and-jsdoc-comments). The default is `sphinx` for Python, `jsdoc` for TypeScript and Lua, `doxygen` for C and C++, and `plain` for Rust. |
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
 | `groups` | none | The groups of items without a group tag: a table from a group's name to patterns of qualified names, as described above. |
 | `auto_directive_defaults` | none | Defaults for the options of the `auto-` directives, for all domains or for one, as described above. |
@@ -1045,6 +1047,131 @@ lsdocs looks for it where these put it, and through `llvm-config`. If it
 is elsewhere (Homebrew's `llvm` is not linked into the usual places), set
 `LIBCLANG_PATH` to the directory holding it:
 `LIBCLANG_PATH="$(brew --prefix llvm)/lib"`.
+
+## apidoc-lua
+
+Documents Lua from its source: Lua 5.1 to 5.5 and LuaJIT, with the
+annotations of the Lua language servers (LuaCATS: `---@param`, `---@class`,
+...). It runs no code and needs no Lua installed.
+
+```toml
+# .config/lsdocs/lua/settings.toml
+paths = ["src"]
+```
+
+`src/shapes/init.lua`, the module `shapes`:
+
+```lua
+--- Shapes.
+
+--- A shape with four equal sides.
+---@class Square: Shape
+---@field side number Its length.
+local Square = {}
+
+--- Scales it.
+---@param by number By how much.
+---@return Square scaled The new one.
+function Square:scale(by) end
+
+local M = { Square = Square }
+
+--- The area.
+---@param s Square
+---@return number
+function M.area(s) end
+
+return M
+```
+
+````md
+```{lua:auto-class} Square
+```
+
+{lua:func}`shapes.area` takes a {lua:class}`Square`, which {lua:meth}`Square:scale` makes larger.
+````
+
+**Modules** are named by their path: `src/shapes/round.lua` in `src` is
+`shapes.round`. `---@meta name` in a file names it instead. The first doc
+comment of the file is the module's if a blank line follows it, else the one
+over the table the file returns.
+
+What that table holds are the module's members, by the module's name
+(`shapes.area`). Those of a `---@meta` file are its globals too, by their own
+names.
+
+**Classes, aliases and enums** go by the name in their annotation: `Square`,
+not `shapes.Square`. They belong to the module of the file that declares
+them, whether it returns them or not. If that module holds the class,
+`shapes.Square` is another name for it. The members of a class are its
+`---@field`s and what is assigned to the variable below the annotation. A class
+declared in several files has the members of all, and belongs to the module of
+the first, in the order of their paths.
+
+A class with the name of its module, such as `---@class shapes` over the table
+that `shapes.lua` returns, is that module: place it with `lua:auto-module`, and
+link to it with `lua:mod`.
+
+**Names in other modules.** A module that holds another one
+(`M.round = require("shapes.round")`), or a class that a public module returns,
+lists it as a link, and directives and roles take that name too. A single
+function or class out of another module's table (`M.area = round.area`) is
+listed by its name only. What a private file declares is not documented under
+the names other modules give it, only with `private = true`.
+
+**Private** is what is marked `---@private` or `---@package`, names starting
+with `_`, and the files of a directory with such a name, but for `---@meta`
+files. That and what is `---@protected` is left out unless `private = true`.
+
+**Annotations** are shown so:
+
+| Annotation | Shown as |
+|---|---|
+| `@param`, `@return`, `@generic`, `@type`, `@async` | The signature, and their text. |
+| `@overload fun(...)` | An [overload](#api-documentation); of a class, "Operators". |
+| `@class A: B`, `@field` | The class with its bases, and a field. A field declared again with another `fun(...)` is an overload. |
+| `@alias A`, `@enum A` | The type, or the values of the table. |
+| `---\| "x" # text` | A value of the type, in a list if one has a text. |
+| `@operator add(B): C` | `A + B: C` under "Operators". |
+| `@deprecated`, `@see` | A deprecation notice, "See also". |
+| `@version` | "Lua version". |
+| `@diagnostic`, `@cast`, `@as`, `@module`, `@source`, `@nodiscard`, `@return_cast`, `@namespace`, `@using`, `@language` | Nothing. |
+| any other | What [`jsdoc`](#doxygen-and-jsdoc-comments) makes of it. |
+
+The text is Markdown. `[text](lua://Square)` links to an item. The text of an
+annotation in this table goes on over the next lines, up to a blank one
+(`---`); what follows is the description again. That of any other tag ends at
+the next tag.
+
+Signatures, fields and operators come from the annotations in every
+`doc_style`. The text of `@param` and the other tags is made into sections by
+`jsdoc` and `doxygen` only: another style, or dialect preset, shows it with its
+tag (`@param by By how much.`).
+
+Types are what the annotations say; none are inferred from the code. What a
+function adds to a table when it runs, such as `self.side = side` in a
+constructor, is not seen: write a `---@field` for it. LDoc's own tags
+(`@tparam`, `@treturn`, ...) are not read as such.
+
+It brings the `lua` domain:
+
+- **Constructs** (each with `lua:<construct>` and `lua:auto-<construct>`):
+  `module` (a scope), `class`, `function`, `method`, `field`, `variable`,
+  `alias`, `enum`. A method is a function written with a colon;
+  `Square:scale` and `Square.scale` name the same one.
+- **Scope directive:** `lua:current-module`.
+- **Roles:** `lua:func` (functions, methods and classes), `lua:meth` (methods
+  and functions), `lua:class`, `lua:field`, `lua:data` (variables and fields),
+  `lua:alias`, `lua:enum`, `lua:type` (classes, aliases and enums), `lua:mod`,
+  `lua:obj`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `paths` | (required to place items) | Directories and `.lua` files, relative to the project directory; `{ path, doc_format, doc_style }` sets the syntax of the doc comments under a path. |
+| `version` | `"5.4"` | The Lua the source is written in: `"5.1"`, `"5.2"`, `"5.3"`, `"5.4"`, `"5.5"` or `"jit"`. |
+
+It takes the [settings of every apidoc plugin](#api-documentation) too; its
+`doc_format` is `md` and its `doc_style` is `jsdoc`.
 
 ## transform-toc
 
