@@ -331,7 +331,7 @@ describes is a `link-targets` entry, and every role a
 `link-roles` entry (see [transform-links](#transform-links)), so other
 plugins' references and this project's inventory (ext-ref's) find them.
 
-**Re-exports.** In Python, TypeScript and Lua, an item has every name it is
+**Re-exports.** In Python and TypeScript, an item has every name it is
 exported as, and is documented in full under one of them:
 
 - An item of a public module is documented under the name it has there.
@@ -346,7 +346,8 @@ of the names, and links lead to the one place that documents the item. A
 module placed on a page lists what it re-exports: as a link if another
 place shows the item, else as the item itself. An import from another
 package is listed as it is written. The section of each plugin says
-what counts as exported, and [apidoc-rust](#apidoc-rust) follows rustdoc.
+what counts as exported. [apidoc-rust](#apidoc-rust) follows rustdoc, and
+[apidoc-lua](#apidoc-lua) has rules of its own.
 
 **Overloads.** An overloaded function (or method, or constructor) is one
 item: one directive places it, and links lead to it. Each overload is shown
@@ -1101,10 +1102,22 @@ names.
 
 **Classes, aliases and enums** go by the name in their annotation: `Square`,
 not `shapes.Square`. They belong to the module of the file that declares
-them, whether it returns them or not. If a module holds the class,
-`shapes.Square` is [another name](#api-documentation) for it. The members of a
-class are its `---@field`s and what is assigned to the variable below the
-annotation. A class declared in several files has the members of all.
+them, whether it returns them or not. If that module holds the class,
+`shapes.Square` is another name for it. The members of a class are its
+`---@field`s and what is assigned to the variable below the annotation. A class
+declared in several files has the members of all, and belongs to the module of
+the first, in the order of their paths.
+
+A class with the name of its module, such as `---@class shapes` over the table
+that `shapes.lua` returns, is that module: place it with `lua:auto-module`, and
+link to it with `lua:mod`.
+
+**Names in other modules.** A module that holds another one
+(`M.round = require("shapes.round")`), or a class that a public module returns,
+lists it as a link, and directives and roles take that name too. A single
+function or class out of another module's table (`M.area = round.area`) is
+listed by its name only. What a private file declares is not documented under
+the names other modules give it, only with `private = true`.
 
 **Private** is what is marked `---@private` or `---@package`, names starting
 with `_`, and the files of a directory with such a name, but for `---@meta`
@@ -1122,13 +1135,18 @@ files. That and what is `---@protected` is left out unless `private = true`.
 | `@operator add(B): C` | `A + B: C` under "Operators". |
 | `@deprecated`, `@see` | A deprecation notice, "See also". |
 | `@version` | "Lua version". |
-| `@diagnostic`, `@cast`, `@as`, `@module`, `@source`, `@nodiscard` | Nothing. |
+| `@diagnostic`, `@cast`, `@as`, `@module`, `@source`, `@nodiscard`, `@return_cast`, `@namespace`, `@using`, `@language` | Nothing. |
 | any other | What [`jsdoc`](#doxygen-and-jsdoc-comments) makes of it. |
 
-The text is Markdown. `[text](lua://Square)` links to an item. The text after a
-tag goes on over the next lines, up to a blank one (`---`); what follows is the
-description again. Only the styles `jsdoc` and `doxygen` read annotations: with
-another `doc_style` or dialect preset, `@param` and the like are shown as text.
+The text is Markdown. `[text](lua://Square)` links to an item. The text of an
+annotation in this table goes on over the next lines, up to a blank one
+(`---`); what follows is the description again. That of any other tag ends at
+the next tag.
+
+Signatures, fields and operators come from the annotations in every
+`doc_style`. The text of `@param` and the other tags is made into sections by
+`jsdoc` and `doxygen` only: another style, or dialect preset, shows it with its
+tag (`@param by By how much.`).
 
 Types are what the annotations say; none are inferred from the code. What a
 function adds to a table when it runs, such as `self.side = side` in a
