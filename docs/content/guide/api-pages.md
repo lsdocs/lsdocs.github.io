@@ -88,6 +88,8 @@ beside that page:
 | Python module `shapes.util` | `api/shapes/util/index` |
 | Python class `shapes.Circle`, with `split` `class` or `item` | `api/shapes/Circle` |
 | TypeScript module `io/read` | `api/io/read/index` |
+| Lua module `shapes.util` | `api/shapes/util/index` |
+| Lua class `Circle` of it, with `split` `class` or `item` | `api/shapes/util/Circle` |
 | Rust module `shapes::util` | `api/shapes/util/index` |
 | C++ class `shapes::Circle`, with `split` `class` or `item` | `api/cpp/shapes/Circle` |
 | C header `shapes.h` | `api/c/shapes.h/index` |

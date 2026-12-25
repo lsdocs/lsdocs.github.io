@@ -7,7 +7,7 @@ nav_order: 5
 
 Each repository documents its own API from its source, with the
 API documentation plugins (`apidoc-rust`, `apidoc-python`,
-`apidoc-typescript` and `apidoc-clang`), and publishes it on
+`apidoc-typescript`, `apidoc-clang` and `apidoc-lua`), and publishes it on
 its own site:
 
 - [lsdocs-plugin-sdk](https://lsdocs.github.io/lsdocs-plugin-sdk/): the
