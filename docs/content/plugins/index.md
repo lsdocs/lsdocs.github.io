@@ -212,6 +212,14 @@ item is placed under and listed in the page's table of contents, and
 directives work in it, the domain's own included (another apidoc plugin's
 only if that plugin is configured later).
 
+**Types in signatures.** A type that a signature names is a link to where
+it is documented, by whatever name the source file imports it: in this
+project, or in another one whose inventory [ext-ref](#ext-ref) reads
+(Python's has `int` and `pathlib.Path`). A type documented nowhere is
+text, without a warning. The links are in the
+[document tree](../reference/document-tree.md#links-in-code);
+`render-html` does not show them yet.
+
 **Directives.** Each of a domain's constructs (a class, a function, a
 namespace, ...) has two directives:
 
