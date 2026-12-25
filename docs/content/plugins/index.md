@@ -841,8 +841,8 @@ its language (`-x c -std=c17` or `-x c++ -std=c++20`, then `args`, then
 **Items and names.** What a header declares itself is documented:
 namespaces (one opened in several headers is one namespace), classes, structs and unions with their
 fields, methods and constructors, enums, functions and templates,
-variables and constants, typedefs and aliases (a typedef of an anonymous
-struct is that struct) and macros. Private and protected
+variables and constants (templates of them too), typedefs and aliases (a
+typedef of an anonymous struct is that struct) and macros. Private and protected
 members, `detail`, `details`, `internal` and `impl` namespaces, and items
 whose comment has a line starting with `\private`, are left out unless
 `private = true`. So is what is between `\cond` and `\endcond`, declarations
@@ -859,6 +859,41 @@ without a language is C or C++, as its header. An override without a
 comment shows the overridden method's. As in Doxygen, a comment holding
 `\file`, `\dir`, `\page`, `\mainpage`, `\name`, `\defgroup`,
 `\addtogroup` or `\weakgroup` is not that of the declaration below it.
+
+**Specializations.** A specialization of a class, struct, union or variable
+template is an item of its own if it has a doc comment, with its own
+signature and members. So is a partial one:
+
+```cpp
+/** A list of values. */
+template <class T> struct Vec { /* ... */ };
+
+/** Keeps eight values in a byte. */
+template <> struct Vec<bool> {
+  /** The number of bytes. */
+  int bytes() const;
+};
+
+/** Does not own what its values point to. */
+template <class T> struct Vec<T *> { /* ... */ };
+```
+
+Its name has the arguments as they are written, and spaces in them make no
+difference:
+
+````md
+```{cpp:auto-struct} Vec<bool>
+```
+
+{cpp:struct}`Vec< bool >` and {cpp:func}`Vec<bool>::bytes`
+````
+
+`Vec` lists its documented specializations, as links to those that are on a
+page. A specialization of another library's template is in that library's
+namespace: `template <> struct std::hash<Id>` is `std::hash<Id>`. One without
+a doc comment is left out, as are explicit instantiations (`template struct
+Vec<int>;`), and one of a private template is private. A specialization of a
+function is an [overload](#api-documentation) of it.
 
 **A header's own comment.** The comment with `\file` documents the header:
 
@@ -923,6 +958,9 @@ declare is a warning. In C++, parameters after the name of a function say
 which overload the comment is about, by their types: `\fn void move(Vec)`.
 If no overload has them, that is a warning and the comment is not used.
 Without parameters it is about the function, all its overloads included.
+`\struct Vec<bool>` and `\fn int Vec<bool>::bytes()` name a specialization
+and its member, if the specialization has a comment too. `Vec<T>`, with the
+template's own parameter, is the template.
 
 **Groups in braces.** The items between `@{` and `@}` (or `\{` and `\}`) are
 in the group of the `\defgroup`, `\addtogroup`, `\weakgroup` or `\ingroup`
@@ -946,7 +984,7 @@ or struct in the braces are not in the group on their own.
 block of a C++ header (in a namespace there too, but not a record's
 members) is a `cpp` item and also a `c` one, by its unqualified name, at
 the same page and anchor, so `c` roles and other projects' C references
-find it.
+find it. The block may be opened by a macro, such as `__BEGIN_DECLS`.
 
 The `c` domain:
 
