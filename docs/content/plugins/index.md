@@ -1121,25 +1121,35 @@ once, and every other name of it is a link:
 - What is private by its name, or by its file, has the name it is taken as.
   With `M.area = require("shapes._impl").area`, that is `shapes.area`. If
   several modules take it, it is in the one with the shortest path.
-- A class, alias or enum keeps the name in its annotation. Out of a private
-  file, it belongs to the module that takes it.
+- A class or enum keeps the name in its annotation, and belongs to the module
+  that takes it if its file is private. A name inside the private module, such
+  as `---@class shapes._impl.Square`, becomes `shapes.Square`.
 - A module can be taken whole: `M.round = require("shapes.round")` is a link to
   it, and with `M.impl = require("shapes._impl")` it is the module
   `shapes.impl`.
 
-Directives and roles take any of the names. A doc comment over the name a
-private item is taken as is shown instead of the item's own. What is marked
-`---@private`, `---@package` or `---@protected` stays hidden, unless its name
-starts with `_` too: only the name it is taken as is listed. So is that of an
-item whose module is not in `paths`.
+Directives and roles take any of the public names. A doc comment over the new
+name of a private function or value replaces its own; a class or enum keeps its
+own.
 
-A module that returns another one (`return require("shapes.round")`) does not
-have its members, and what a class, or a table in a module, takes from another
-module is not seen.
+Only the name is listed for:
+
+- an item marked `---@private`, `---@package` or `---@protected`, unless its
+  own name starts with `_`;
+- an item whose module is not in `paths`;
+- an alias of a private file, which is documented only if its module is taken
+  whole;
+- what a class takes from another module, also if the class is the module's own
+  table (`---@class shapes` over `local M = {}`).
+
+What a table in a module takes from another one is not listed, and a module
+that returns another one (`return require("shapes.round")`) does not have its
+members.
 
 **Private** is what is marked `---@private` or `---@package`, names starting
 with `_`, and the files of a directory with such a name, but for `---@meta`
-files. That and what is `---@protected` is left out unless `private = true`.
+files. That and what is `---@protected` is left out unless `private = true`,
+or a public module takes it as said above.
 
 **Annotations** are shown so:
 
