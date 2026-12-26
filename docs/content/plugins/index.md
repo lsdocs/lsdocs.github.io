@@ -1112,12 +1112,30 @@ A class with the name of its module, such as `---@class shapes` over the table
 that `shapes.lua` returns, is that module: place it with `lua:auto-module`, and
 link to it with `lua:mod`.
 
-**Names in other modules.** A module that holds another one
-(`M.round = require("shapes.round")`), or a class that a public module returns,
-lists it as a link, and directives and roles take that name too. A single
-function or class out of another module's table (`M.area = round.area`) is
-listed by its name only. What a private file declares is not documented under
-the names other modules give it, only with `private = true`.
+**Names in other modules.** What a module takes from another one is documented
+once, and every other name of it is a link:
+
+- What is public where it is written has its name from there. With
+  `M.area = require("shapes.round").area` in `shapes`, that is
+  `shapes.round.area`, and `shapes.area` is another name of it.
+- What is private by its name, or by its file, has the name it is taken as.
+  With `M.area = require("shapes._impl").area`, that is `shapes.area`. If
+  several modules take it, it is in the one with the shortest path.
+- A class, alias or enum keeps the name in its annotation. Out of a private
+  file, it belongs to the module that takes it.
+- A module can be taken whole: `M.round = require("shapes.round")` is a link to
+  it, and with `M.impl = require("shapes._impl")` it is the module
+  `shapes.impl`.
+
+Directives and roles take any of the names. A doc comment over the name a
+private item is taken as is shown instead of the item's own. What is marked
+`---@private`, `---@package` or `---@protected` stays hidden, unless its name
+starts with `_` too: only the name it is taken as is listed. So is that of an
+item whose module is not in `paths`.
+
+A module that returns another one (`return require("shapes.round")`) does not
+have its members, and what a class, or a table in a module, takes from another
+module is not seen.
 
 **Private** is what is marked `---@private` or `---@package`, names starting
 with `_`, and the files of a directory with such a name, but for `---@meta`
