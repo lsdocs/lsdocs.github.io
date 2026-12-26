@@ -93,16 +93,19 @@ beside that page:
 | Rust module `shapes::util` | `api/shapes/util/index` |
 | C++ class `shapes::Circle`, with `split` `class` or `item` | `api/cpp/shapes/Circle` |
 | C header `shapes.h` | `api/c/shapes.h/index` |
+| Objective-C class `Shape` of `Shape.h`, with `split` `class` or `item` | `api/obj-c/Shape.h/Shape` |
 
-- apidoc-clang has a directory for each of its languages, `c` and `cpp`.
-- C has no modules, and C++ code may be in no namespace. Such items are on
-  the page of their header. If `split` gives them a page of their own, it is
-  beside that one: `api/c/shapes.h/area`.
+- apidoc-clang has a directory for each of its languages, `c`, `cpp` and
+  `obj-c`. An Objective-C++ header has a page in `cpp`, in `obj-c` or in both,
+  by what is in it.
+- C and Objective-C have no modules, and C++ code may be in no namespace.
+  Such items are on the page of their header. If `split` gives them a page of
+  their own, it is beside that one: `api/c/shapes.h/area`.
 - An item with several names has one page, at the name it is documented
   under (see "Re-exports" in
   [API documentation](../plugins/index.md#api-documentation)).
-- If two names in a directory differ only by case, which is one file on
-  Windows and macOS, the second gets its kind added: `Circle` and
+- If two names in a directory are the same, or differ only by case, which is
+  one file on Windows and macOS, the second gets its kind added: `Circle` and
   `circle-function`.
 
 ## Write a page yourself
@@ -177,9 +180,9 @@ The constructs are those of the `auto-` directives, listed with
 the other pages:
 
 - `index`: the page at the root. In apidoc-clang, that of each language
-  too, or `c/index` and `cpp/index`.
+  too, or `c/index`, `cpp/index` and `obj-c/index`.
 - `module`: a module or namespace of any language.
-- `header`: a C or C++ header.
+- `header`: a C, C++ or Objective-C header.
 
 The built-in templates are `index`, `module`, `header` and `item`, in both
 markups. Include one to add to it, as in `templates/module.md.jinja`:

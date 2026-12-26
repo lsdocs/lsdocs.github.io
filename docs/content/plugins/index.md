@@ -155,7 +155,7 @@ It brings the `rst` domain too: the directives `rst:directive`,
 constructs, and the roles `rst:dir` (directives and their options) and
 `rst:role` link to them; it writes these roles to `link-roles`.
 
-The domains of programming languages (`py`, `ts`, `rs`, `c`, `cpp`) are
+The domains of programming languages (`py`, `ts`, `rs`, `c`, `cpp`, `obj-c`) are
 the [apidoc plugins'](#api-documentation). Link shortcuts (Sphinx's
 `extlinks`) are [ext-links](#ext-links)'.
 
@@ -182,8 +182,8 @@ apidoc-clang and apidoc-lua) document an API from its source, and each brings it
 language's **domain**: the directives and roles to place an item of the
 source in a page, document one by hand, and link to one, in
 reStructuredText and Markdown alike. A plugin hosts one language, or
-several that live together in source: apidoc-clang hosts C and C++,
-with the `c` and `cpp` domains.
+several that live together in source: apidoc-clang hosts C, C++ and
+Objective-C, with the `c`, `cpp` and `obj-c` domains.
 
 You write the pages and say where each item goes, or have the plugins
 [generate the pages](../guide/api-pages.md). A page of Python API, in
@@ -315,7 +315,7 @@ written in, then as the end of a qualified name. An untitled reference
 to a function, method or constructor shows `()` after its name
 (`area()`) if its role takes one of those, so `obj` and `macro` links
 never do. A reference the domain lacks tries its fallback domains, in
-the same plugin (`cpp` falls back to `c`), in pages and doc comments
+the same plugin (`cpp` falls back to `c`, then `obj-c`), in pages and doc comments
 alike; one still not found is left to
 [transform-links](#transform-links): another project's object, through
 [ext-ref](#ext-ref), say.
@@ -391,7 +391,7 @@ line of its own in its doc comment:
 `@ingroup` separates names by spaces; the others take the rest of the line
 as one name, and are repeated for several groups. Names are case-sensitive.
 The tag is not shown. A tag in the comment of any overload counts for the
-function. A tag in a code block is code. In C and C++ headers, Doxygen's `@{ ... @}` puts
+function. A tag in a code block is code. In C, C++ and Objective-C headers, Doxygen's `@{ ... @}` puts
 items in a group too (see [apidoc-clang](#apidoc-clang)).
 
 Items without a tag get their groups from the setting `groups`, which gives
@@ -409,7 +409,7 @@ helpers = ["shapes.to_*", "shapes.from_*"]
 ```
 
 `<domain>:auto-group` places the items of a group, in source order within a
-file (a C or C++ header's macros first). It adds no heading or text: write
+file (a header's macros first). It adds no heading or text: write
 those around it. Its options hold for each item it places, but
 `:with-summary:` is one summary of them all. On a page it places every item of the domain in the group, except
 one already shown as a member of another it places. In a doc comment it
@@ -480,7 +480,7 @@ Settings every apidoc plugin takes, besides its own:
 |---|---|---|
 | `private` | `false` | Document private items too. |
 | `doc_format` | the language's | The markup of doc comments: the extension of a parser (`rst`, `md`). |
-| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`), `doxygen` (`\param x`) or `jsdoc` (`@param x`), the last two [described below](#doxygen-and-jsdoc-comments). The default is `sphinx` for Python, `jsdoc` for TypeScript and Lua, `doxygen` for C and C++, and `plain` for Rust. |
+| `doc_style` | the language's | How doc comments write their sections: `plain` (none), `google`, `numpy`, `sphinx` (field lists: `:param x:`), `doxygen` (`\param x`) or `jsdoc` (`@param x`), the last two [described below](#doxygen-and-jsdoc-comments). The default is `sphinx` for Python, `jsdoc` for TypeScript and Lua, `doxygen` for C, C++ and Objective-C, and `plain` for Rust. |
 | `primary` | `false` | Also take the domain's roles without their prefix (`:func:` for `:py:func:`), as Sphinx's `primary_domain`. In a plugin of several languages, the domain whose roles they are: `primary = "cpp"`. |
 | `groups` | none | The groups of items without a group tag: a table from a group's name to patterns of qualified names, as described above. |
 | `auto_directive_defaults` | none | Defaults for the options of the `auto-` directives, for all domains or for one, as described above. |
@@ -822,11 +822,11 @@ is made by it.
 
 ## apidoc-clang
 
-Documents C and C++ from their headers with libclang, which parses them as
-a compiler would: types and templates are clang's, nothing is compiled.
-One plugin hosts both languages, with the `c` and `cpp` domains. libclang
-(10 or later) is loaded when the plugin runs, so it must be installed:
-see [Installing libclang](#installing-libclang).
+Documents C, C++ and [Objective-C](#objective-c) from their headers with
+libclang, which parses them as a compiler would: types and templates are
+clang's, nothing is compiled. One plugin hosts these languages, with the `c`,
+`cpp` and `obj-c` domains. libclang (10 or later) is loaded when the plugin
+runs, so it must be installed: see [Installing libclang](#installing-libclang).
 
 ```toml
 # .config/lsdocs/clang/settings.toml
@@ -846,7 +846,7 @@ mapped: others (sources, READMEs) are skipped silently, header-like ones
 is documented if its extension is mapped or its entry names a
 `language`, else skipped with a warning. Each header is parsed once, in
 its language (`-x c -std=c17` or `-x c++ -std=c++20`, then `args`, then
-`c_args` or `cpp_args`), and its items are that language's domain's.
+`c_args` or `cpp_args`; see also [Objective-C](#objective-c)), and its items are that language's domain's.
 
 **Items and names.** What a header declares itself is documented:
 namespaces (one opened in several headers is one namespace), classes, structs and unions with their
@@ -865,7 +865,7 @@ namespaces and classes only, so `add` declared in `mylib/foo.h` is
 
 Doc comments (`/** */`, `/*! */`, `///`, `//!`, `///<`) are Markdown with
 [Doxygen's commands](#doxygen-and-jsdoc-comments). A code block
-without a language is C or C++, as its header. An override without a
+without a language is in that of its header. An override without a
 comment shows the overridden method's. As in Doxygen, a comment holding
 `\file`, `\dir`, `\page`, `\mainpage`, `\name`, `\defgroup`,
 `\addtogroup` or `\weakgroup` is not that of the declaration below it.
@@ -989,7 +989,7 @@ a `\defgroup` are not shown: write them on the page. The members of a class
 or struct in the braces are not in the group on their own.
 
 **C from C++.** A C++ reference the `cpp` domain lacks falls back to
-`c`, in pages and doc comments alike, so a C++ doc comment's
+`c`, then `obj-c`, in pages and doc comments alike, so a C++ doc comment's
 `\ref` reaches a function of a C header. An item in an `extern "C"`
 block of a C++ header (in a namespace there too, but not a record's
 members) is a `cpp` item and also a `c` one, by its unqualified name, at
@@ -1017,21 +1017,123 @@ The `cpp` domain:
   `cpp:auto-<construct>`.
 - **Scope directive:** `cpp:current-namespace`.
 - **Roles:** C's, plus `cpp:class`, `cpp:concept` and `cpp:any` (any
-  object of `cpp`, then of `c`). `cpp:class` and `cpp:struct` take
+  object of `cpp`, then of `c` and `obj-c`). `cpp:class` and `cpp:struct` take
   classes and structs alike, `cpp:enum` scoped enums too.
 - **Aliases:** C's (`cpp:var`, `cpp:type`).
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required to place items) | Headers and directories, relative to the project directory; a directory is also an include directory. `{ path, language = "cpp" }` sets the language of every header at or below the path, and `{ path, doc_format, doc_style }` the syntax of their doc comments. |
+| `paths` | (required to place items) | Headers and directories, relative to the project directory; a directory is also an include directory. `{ path, language = "cpp" }` sets the language (`c`, `cpp`, `obj-c` or `obj-cpp`) of every header at or below the path, and `{ path, doc_format, doc_style }` the syntax of their doc comments. |
 | `extensions` | `{}` | Header extensions (without the dot) and their languages, over the defaults: `{ h = "cpp", inl = "cpp" }`. |
-| `args` | `[]` | Compiler arguments for every header, after `-x c -std=c17` or `-x c++ -std=c++20`: `["-Ithird_party", "-DLIB_API="]`. |
-| `c_args`, `cpp_args` | `[]` | Compiler arguments for C or C++ headers only, after `args`: `cpp_args = ["-std=c++17"]`. |
+| `args` | `[]` | Compiler arguments for every header, after those of its language (`-x c -std=c17`, `-x c++ -std=c++20`): `["-Ithird_party", "-DLIB_API="]`. |
+| `c_args`, `cpp_args`, `obj_c_args` | `[]` | Compiler arguments for the headers of one language only, after `args`: `cpp_args = ["-std=c++17"]`. Objective-C++ headers get `cpp_args`, then `obj_c_args`. |
 
 It takes the [settings of every apidoc plugin](#api-documentation) too;
-`primary` is `"c"` or `"cpp"`.
+`primary` is `"c"`, `"cpp"` or `"obj-c"`.
 lsdocs-apidoc-clang's [C and C++ samples](https://lsdocs.github.io/lsdocs-apidoc-clang/)
 are made by it.
+
+### Objective-C
+
+apidoc-clang documents Objective-C and Objective-C++ headers too. A setting
+says which they are, since `.h` alone is C:
+
+```toml
+# .config/lsdocs/clang/settings.toml
+paths = ["include"]
+extensions = { h = "obj-c", hh = "obj-cpp" }
+obj_c_args = ["-DKIT=1"]
+```
+
+If only some of the headers are, name them by path:
+`paths = ["include", { path = "include/mac", language = "obj-c" }]`.
+
+Classes, protocols, categories, methods, properties and instance variables
+are items of the domain `obj-c`, and so is the C of an Objective-C header:
+its functions, enums, blocks and macros. Place these with directives of
+`obj-c`; roles of `c` find them too. The domain has the directives and roles of `c`, and these:
+
+| Directive | Auto directive | Roles |
+|---|---|---|
+| `obj-c:class` | `obj-c:auto-class` | `obj-c:class` |
+| `obj-c:protocol` | `obj-c:auto-protocol` | `obj-c:protocol` |
+| `obj-c:category` | `obj-c:auto-category` | `obj-c:category` |
+| `obj-c:method` | `obj-c:auto-method` | `obj-c:meth`, `obj-c:instance-meth` |
+| `obj-c:class-method` | `obj-c:auto-class-method` | `obj-c:meth`, `obj-c:class-meth` |
+| `obj-c:property` | `obj-c:auto-property` | `obj-c:prop` |
+| `obj-c:ivar` | `obj-c:auto-ivar` | `obj-c:ivar` |
+
+In directives and roles, `obj-cpp` is another name for the domain:
+`obj-cpp:class` is `obj-c:class`. The language of its code blocks is `objective-c`.
+
+**Methods.** A method is named by its class and its selector, colons
+included. Pages and comments can write it in three ways:
+
+````md
+```{obj-c:auto-method} Shape.drawIn:at:
+```
+
+{obj-c:meth}`Shape::drawIn:at:` and {obj-c:meth}`-[Shape drawIn:at:]`
+````
+
+The settings `groups` and `pages.exclude` take `Shape.drawIn:at:` and
+`-[Shape drawIn:at:]`.
+
+If a class has both `+count` and `-count`, `obj-c:meth` leads to the one
+declared first, so use `obj-c:class-meth` or `obj-c:instance-meth` for these.
+`obj-c:auto-method` places instance methods only, `obj-c:auto-class-method`
+class methods.
+
+**Categories.** A category is an item of its own, `Shape(Area)`, and its class
+lists it. Its methods are named as the class's, `Shape.area`. The members of
+a class extension, `@interface Shape ()`, are shown with the class's: if the class is not documented,
+neither are they. A method the class declares too is shown only there.
+
+**Doc comments** are read as those of C and C++ are, and:
+
+- `-[Shape drawIn:at:]` and `+[Shape shapeNamed:]` in the text are links to the
+  method, without a command.
+- `\protocol`, `\category` and `\property` name the item a comment documents,
+  as `\class` and `\fn` do.
+- `@abstract` and `@discussion` are read as `@brief` and `@details`.
+- A method or property without a comment shows that of the one it overrides in
+  a class its class is based on, or else that of a protocol. Categories are
+  not looked at.
+
+**What is shown.** Instance variables are shown if they are `@public`, the
+others only with the setting `private`. The accessors of a property are items only if they are declared.
+Signatures leave out attributes and macros after a name, such as
+`NS_SWIFT_NAME(...)`. What `API_DEPRECATED("Use b.", ...)` or a `deprecated`
+attribute marks is shown as deprecated, with the reason if it is written there and not
+in a macro of your own. Methods that a macro
+of your own declares are not documented.
+
+**Apple's headers** are not needed. Without them, the plugin knows the common
+macros and types itself (`NS_ENUM`, `NSString`), and a warning names the
+headers it did not find. While one is missing, other errors in your headers are
+not reported. To have it read a framework's, say where they are with
+`-isysroot`, `-F` or `-isystem` in `obj_c_args`. Outside of macOS, an SDK needs
+a target too: `["-isysroot", "/path/to/MacOSX.sdk", "-target",
+"arm64-apple-macos13"]`. `@import` needs `-fmodules`. Comments of headers found
+by `-isysroot` or `-isystem` are inherited only with
+`-fretain-comments-from-system-headers`.
+
+**Objective-C++.** In a header of the language `obj-cpp`, classes, protocols
+and categories are items of `obj-c`, and all else, its C too, is of `cpp`.
+If the header has something for both, place it once for each:
+
+````md
+```{obj-c:auto-header} kit/Trail.hh
+```
+
+```{cpp:auto-header} kit/Trail.hh
+```
+````
+
+Types in signatures and names in comments lead to the items of both. If both
+have an item of that name, that of the comment's own domain goes first. On a
+page, link to the C++ ones with roles of `cpp`: those of `obj-c` find only
+some.
 
 ### Installing libclang
 
@@ -1261,10 +1363,10 @@ the `link-roles` collection, one record per role:
 | `domain` | `string` | The domain the role is written with: `cpp`. |
 | `role` | `string` | The role without its domain: `func`. |
 | `kinds` | `array` of `string` | The object types (entry `kind`s) it takes; empty takes any. |
-| `domains` | `array` of `string` | The domains it searches, in order, its own first: `["cpp", "c"]`. |
+| `domains` | `array` of `string` | The domains it searches, in order, its own first: `["cpp", "c", "obj-c"]`. |
 
 ```json
-{ "domain": "cpp", "role": "func", "kinds": ["function"], "domains": ["cpp", "c"] }
+{ "domain": "cpp", "role": "func", "kinds": ["function"], "domains": ["cpp", "c", "obj-c"] }
 ```
 
 Entries for one domain and role are united: their `kinds` together (any
