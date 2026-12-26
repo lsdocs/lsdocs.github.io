@@ -1067,7 +1067,8 @@ In directives and roles, `obj-cpp` is another name for the domain:
 `obj-cpp:class` is `obj-c:class`. The language of its code blocks is `objective-c`.
 
 **Methods.** A method is named by its class and its selector, colons
-included. Pages and comments can write it in three ways:
+included. Pages, comments and the settings `groups` and `pages.exclude` can
+write it in three ways:
 
 ````md
 ```{obj-c:auto-method} Shape.drawIn:at:
@@ -1076,13 +1077,14 @@ included. Pages and comments can write it in three ways:
 {obj-c:meth}`Shape::drawIn:at:` and {obj-c:meth}`-[Shape drawIn:at:]`
 ````
 
-The settings `groups` and `pages.exclude` take `Shape.drawIn:at:` and
-`-[Shape drawIn:at:]`.
+If a class has both `+count` and `-count`, the sign says which one is meant:
+`+[Shape count]` or `-[Shape count]`. Without a sign, `obj-c:meth` leads to the
+one declared first, and `Shape.count` in the settings is both. `obj-c:class-meth`
+and `obj-c:instance-meth` find only one kind. `obj-c:auto-method` places
+instance methods only, `obj-c:auto-class-method` class methods.
 
-If a class has both `+count` and `-count`, `obj-c:meth` leads to the one
-declared first, so use `obj-c:class-meth` or `obj-c:instance-meth` for these.
-`obj-c:auto-method` places instance methods only, `obj-c:auto-class-method`
-class methods.
+If there is no such method, `-[Shape name]` is the property `name`. In the
+settings it is the method and the property.
 
 **Categories.** A category is an item of its own, `Shape(Area)`, and its class
 lists it. Its methods are named as the class's, `Shape.area`. The members of
