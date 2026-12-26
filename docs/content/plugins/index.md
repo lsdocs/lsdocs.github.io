@@ -266,7 +266,8 @@ declare is an unknown directive.
 | `:no-members:` | Leave out the members, where the default is to show them. |
 | `:with-summary:` | Put a summary before the members. |
 | `:dialect-preset:` | How the doc comments it shows are written: `plain`, `google`, `numpy`, `sphinx`, `doxygen` or `jsdoc`. |
-| `:with-members:`, `:no-summary:` | The opposites, for where a setting changes the default. |
+| `:no-text:` | Of an `auto-group`: leave out the title and the text of the group. |
+| `:with-members:`, `:no-summary:`, `:with-text:` | The opposites, for where a setting changes the default. |
 
 A summary is a table for each kind of member, submodules included: the
 name, linked to where the member is documented, and the first paragraph of
@@ -287,7 +288,7 @@ whatever the settings say. `sphinx` is written in reStructuredText,
 what `\copydoc` copies, go by the settings alone.
 
 The setting `auto_directive_defaults` changes the defaults of `no-members`,
-`with-summary` and `dialect-preset` for all of a plugin's domains, or for
+`with-summary`, `no-text` and `dialect-preset` for all of a plugin's domains, or for
 one, whose own come first:
 
 ```toml
@@ -409,8 +410,8 @@ helpers = ["shapes.to_*", "shapes.from_*"]
 ```
 
 `<domain>:auto-group` places the items of a group, in source order within a
-file (a header's macros first). It adds no heading or text: write
-those around it. Its options hold for each item it places, but
+file (a header's macros first). It adds no heading: write that above it.
+Its options hold for each item it places, but
 `:with-summary:` is one summary of them all. On a page it places every item of the domain in the group, except
 one already shown as a member of another it places. In a doc comment it
 places only the members of the item documented there, so a module can lay
@@ -437,6 +438,14 @@ def to_px(mm):
 `py:auto-module:: shapes` then shows `to_px` under "Helpers", and after the
 doc comment only the members it does not place, by group or by name. With
 `:no-members:`, what the doc comment places is still shown.
+
+Some comments give a group a title and a text: Doxygen's
+[`\defgroup`](#apidoc-clang), and [LDoc's `@section`](#ldoc-comments). They are
+shown before the items, the title as a line in bold, unless the directive has
+`:no-text:`. If several comments of a domain give the group one, it is that of
+the first file by path (case-sensitive); in a doc comment, one of the same file
+comes before it. The text may place other groups, and a group with a text needs
+no items.
 
 An item may be shown in several places. Links to it go to where it is placed
 by name, itself or as a member of an item placed by name; if only groups
@@ -984,8 +993,8 @@ int close_file(int file);
 /** @} */
 ```
 
-`c:auto-group` places them by the group's name, `io`. The title and text of
-a `\defgroup` are not shown: write them on the page. The members of a class
+`c:auto-group` places them by the group's name, `io`, below its title, "Input
+and output", and what else the comment of the `\defgroup` says. The members of a class
 or struct in the braces are not in the group on their own.
 
 **C from C++.** A C++ reference the `cpp` domain lacks falls back to
@@ -1156,7 +1165,8 @@ is elsewhere (Homebrew's `llvm` is not linked into the usual places), set
 
 Documents Lua from its source: Lua 5.1 to 5.5 and LuaJIT, with the
 annotations of the Lua language servers (LuaCATS: `---@param`, `---@class`,
-...). It runs no code and needs no Lua installed.
+...) or the [comments of LDoc](#ldoc-comments). It runs no code and needs no Lua
+installed.
 
 ```toml
 # .config/lsdocs/lua/settings.toml
@@ -1288,8 +1298,7 @@ tag (`@param by By how much.`).
 
 Types are what the annotations say; none are inferred from the code. What a
 function adds to a table when it runs, such as `self.side = side` in a
-constructor, is not seen: write a `---@field` for it. LDoc's own tags
-(`@tparam`, `@treturn`, ...) are not read as such.
+constructor, is not seen: write a `---@field` for it.
 
 It brings the `lua` domain:
 
@@ -1310,6 +1319,98 @@ It brings the `lua` domain:
 
 It takes the [settings of every apidoc plugin](#api-documentation) too; its
 `doc_format` is `md` and its `doc_style` is `jsdoc`.
+
+### LDoc comments
+
+LDoc has tags with the names of LuaCATS annotations that mean something else
+(`@type`, `@alias`, `@param`), so a setting says that the comments are LDoc's,
+for all paths or for one:
+
+```toml
+# .config/lsdocs/lua/settings.toml
+paths = ["src", { path = "src/old", annotations = "ldoc" }]
+```
+
+`annotations = "ldoc"` on a line of its own is for all of them. The default is
+`"luacats"`; a file whose comments have a tag only LDoc has (`@tparam`,
+`@section`, ...) is then reported.
+
+```lua
+--- Shapes.
+-- @module shapes
+local M = {}
+
+--- Converting shapes.
+-- Each of these makes a new shape.
+-- @section convert
+
+--- Scales a shape.
+-- @tparam Square s the shape
+-- @number[opt=2] by how much
+-- @treturn Square the new one
+function M.scale(s, by) end
+
+return M
+```
+
+is `shapes.scale(s: Square, by: number = 2): Square`, and this shows it below
+"Converting shapes" and the text of that section:
+
+````md
+```{lua:auto-group} convert
+```
+````
+
+A comment is `---` and all the lines after it, or `--[[-- ... ]]`. There may be
+blank lines between it and its code. The first one of a file is the module's if
+a blank line follows it. The text is Markdown.
+
+| Tag | Shown as |
+|---|---|
+| `@param`, `@tparam type`, `@string`, `@number`, `@int`, `@bool`, `@func`, `@tab`, `@thread` | The signature, and their text. After the tag, `[opt]` is an optional parameter, `[opt=2]` its default and `[type=ty]` its type. |
+| `@return`, `@treturn type` | The signature, and their text. `@return[1]` and `@return[2]` make a signature for each number, and `@error` one that returns `nil` and a string. |
+| `@usage`, `@raise`, `@see` | An example, what it raises, "See also". |
+| `@release`, `@fixme`, `@warning` | Sections of these names. |
+| `@local`, `@private` | Nothing: the item is private. |
+| `@{name}`, `@{name\|text}` | A link to the item. |
+| `@module name`, `@script name` | The module of the file, by that name. |
+| `@submodule name` | More of the module `name` of another file. |
+| `@classmod Name` | A class, which the file returns. |
+| `@type Name` | A class of the module, `shapes.Name`. |
+| `@section name` | A [group](#api-documentation). |
+| `@within name` | Nothing: the item is in that group, whatever section or type is around it. |
+| `@table name`, `@field name`, `@tfield type name` | A variable, and what is in it. |
+| `@function name`, `@lfunction name` | A function; a private one with `@lfunction`. |
+| `@static`, `@constructor` | A function in a `@type` that is no method. |
+| `@alias name` | Nothing: the module is in the table `name`, if the file returns none. |
+| `@export`, `@pragma`, `@set`, `@classmethod`, `@annotation`, `@charset`, `@include`, `@comment` | Nothing. |
+| any other | What [`jsdoc`](#doxygen-and-jsdoc-comments) makes of it. |
+
+- **Sections.** The first word after `@section` is the name of the group. The
+  first sentence of the comment is its title, and the rest its text. All items up
+  to the next `@section` or `@type`, or to `@section end`, are in it. `@within`
+  takes the name of a section or its title; any other name is a group too.
+- **Types.** What is documented after a `@type`, up to the next `@section` or
+  `@type` or to `@type end`, is in the class, as is what the code puts in the
+  table of that name.
+- **Names.** A comment that names its item (`@function area`, `@table options`)
+  documents that name even if no code has it.
+- **Comments in the code.** Without a tag for them, a comment beside a parameter,
+  or beside a field of a table, is its text. One word before a colon is its type:
+
+  ```lua
+  --- Scales a shape.
+  function M.scale(
+    s, -- Square: the shape
+    by -- number: how much
+  ) end
+  ```
+- **Files that return nothing** are modules of their documented globals.
+  `module("shapes")` names the module, as `@module` does.
+
+Comments with `@factory`, `@topic`, `@example` or `@file` are not read, nor is
+`config.ld`: a project's own tags are unknown, and there is no colon style
+(`string: name`). A name in backticks is no link.
 
 ## transform-toc
 
