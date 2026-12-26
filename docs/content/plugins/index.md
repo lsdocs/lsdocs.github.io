@@ -1123,27 +1123,31 @@ another module is documented once, and every other name of it is a link:
   several modules take it, it is in the one with the shortest path; a name in a
   class or table counts only if no module takes it.
 - A class or enum keeps the name in its annotation, and belongs to the module
-  that takes it if its file is private. A name inside the private module, such
-  as `---@class shapes._impl.Square`, becomes `shapes.Square`.
+  that takes it if it or its file is private. A name inside the private module,
+  such as `---@class shapes._impl.Square`, becomes `shapes.Square`, or
+  `Z.Square` if a class `Z` takes it.
 - A module can be taken whole: `M.round = require("shapes.round")` is a link to
   it, and with `M.impl = require("shapes._impl")` it is the module
   `shapes.impl`. A class or table gives a private module no name, unless the
-  class is the module's own table (`---@class shapes` over `local M = {}`).
+  class has the name of its module (`---@class shapes`).
 
 Directives and roles take any of the public names. A doc comment over the new
-name of a private function or value replaces its own; a class or enum keeps its
-own. A field of a class with a type written over it (`---@type`, or a
-`---@field`) is documented by that, and is no link.
+name of a private function, value or module replaces its own; a class or enum
+keeps its own. A name of a function or value that has a type of its own
+(`---@type`, or a `---@field` of its class) is documented by that, and is no
+link.
 
 Only the name is listed for:
 
 - an item marked `---@private`, `---@package` or `---@protected`, unless its
   own name starts with `_`;
 - an item whose module is not in `paths`;
+- a private module that only a class takes;
 - an alias of a private file, which is documented only if its module is taken
   whole.
 
-In a table, such a name is left out if it has no doc comment.
+A table leaves out the names of marked items and private modules, and the
+others if they have no doc comment.
 
 A module that returns another one (`return require("shapes.round")`) does not
 have its members.
@@ -1151,7 +1155,7 @@ have its members.
 **Private** is what is marked `---@private` or `---@package`, names starting
 with `_`, and the files of a directory with such a name, but for `---@meta`
 files. That and what is `---@protected` is left out unless `private = true`,
-or a public module takes it as said above.
+or a public module, or a class or table in one, takes it as said above.
 
 **Annotations** are shown so:
 
