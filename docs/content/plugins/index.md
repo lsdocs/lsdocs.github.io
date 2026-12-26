@@ -846,7 +846,7 @@ mapped: others (sources, READMEs) are skipped silently, header-like ones
 is documented if its extension is mapped or its entry names a
 `language`, else skipped with a warning. Each header is parsed once, in
 its language (`-x c -std=c17` or `-x c++ -std=c++20`, then `args`, then
-`c_args` or `cpp_args`), and its items are that language's domain's.
+`c_args` or `cpp_args`; see also [Objective-C](#objective-c)), and its items are that language's domain's.
 
 **Items and names.** What a header declares itself is documented:
 namespaces (one opened in several headers is one namespace), classes, structs and unions with their
@@ -865,7 +865,7 @@ namespaces and classes only, so `add` declared in `mylib/foo.h` is
 
 Doc comments (`/** */`, `/*! */`, `///`, `//!`, `///<`) are Markdown with
 [Doxygen's commands](#doxygen-and-jsdoc-comments). A code block
-without a language is C or C++, as its header. An override without a
+without a language is in that of its header. An override without a
 comment shows the overridden method's. As in Doxygen, a comment holding
 `\file`, `\dir`, `\page`, `\mainpage`, `\name`, `\defgroup`,
 `\addtogroup` or `\weakgroup` is not that of the declaration below it.
@@ -989,7 +989,7 @@ a `\defgroup` are not shown: write them on the page. The members of a class
 or struct in the braces are not in the group on their own.
 
 **C from C++.** A C++ reference the `cpp` domain lacks falls back to
-`c`, in pages and doc comments alike, so a C++ doc comment's
+`c`, then `obj-c`, in pages and doc comments alike, so a C++ doc comment's
 `\ref` reaches a function of a C header. An item in an `extern "C"`
 block of a C++ header (in a namespace there too, but not a record's
 members) is a `cpp` item and also a `c` one, by its unqualified name, at
@@ -1017,7 +1017,7 @@ The `cpp` domain:
   `cpp:auto-<construct>`.
 - **Scope directive:** `cpp:current-namespace`.
 - **Roles:** C's, plus `cpp:class`, `cpp:concept` and `cpp:any` (any
-  object of `cpp`, then of `c`). `cpp:class` and `cpp:struct` take
+  object of `cpp`, then of `c` and `obj-c`). `cpp:class` and `cpp:struct` take
   classes and structs alike, `cpp:enum` scoped enums too.
 - **Aliases:** C's (`cpp:var`, `cpp:type`).
 
@@ -1036,19 +1036,22 @@ are made by it.
 ### Objective-C
 
 apidoc-clang documents Objective-C and Objective-C++ headers too. A setting
-says which they are, by extension or by path, since `.h` alone is C:
+says which they are, since `.h` alone is C:
 
 ```toml
 # .config/lsdocs/clang/settings.toml
-paths = ["include", { path = "include/mac", language = "obj-c" }]
-extensions = { hh = "obj-cpp" }
+paths = ["include"]
+extensions = { h = "obj-c", hh = "obj-cpp" }
 obj_c_args = ["-DKIT=1"]
 ```
 
+If only some of the headers are, name them by path:
+`paths = ["include", { path = "include/mac", language = "obj-c" }]`.
+
 Classes, protocols, categories, methods, properties and instance variables
 are items of the domain `obj-c`, and so is the C of an Objective-C header:
-its functions, enums, blocks and macros, which roles of `c` find too. The
-domain has the directives and roles of `c`, and these:
+its functions, enums, blocks and macros. Place these with directives of
+`obj-c`; roles of `c` find them too. The domain has the directives and roles of `c`, and these:
 
 | Directive | Auto directive | Roles |
 |---|---|---|
@@ -1060,11 +1063,11 @@ domain has the directives and roles of `c`, and these:
 | `obj-c:property` | `obj-c:auto-property` | `obj-c:prop` |
 | `obj-c:ivar` | `obj-c:auto-ivar` | `obj-c:ivar` |
 
-`obj-cpp` is another name for the domain: `obj-cpp:class` is `obj-c:class`.
-The language of its code blocks is `objective-c`.
+In directives and roles, `obj-cpp` is another name for the domain:
+`obj-cpp:class` is `obj-c:class`. The language of its code blocks is `objective-c`.
 
 **Methods.** A method is named by its class and its selector, colons
-included. It can be written in three ways, in pages, settings and comments:
+included. Pages and comments can write it in three ways:
 
 ````md
 ```{obj-c:auto-method} Shape.drawIn:at:
@@ -1073,13 +1076,18 @@ included. It can be written in three ways, in pages, settings and comments:
 {obj-c:meth}`Shape::drawIn:at:` and {obj-c:meth}`-[Shape drawIn:at:]`
 ````
 
+The settings `groups` and `pages.exclude` take `Shape.drawIn:at:` and
+`-[Shape drawIn:at:]`.
+
 If a class has both `+count` and `-count`, `obj-c:meth` leads to the one
-declared first. `obj-c:class-meth` and `obj-c:instance-meth` take one kind
-only.
+declared first, so use `obj-c:class-meth` or `obj-c:instance-meth` for these.
+`obj-c:auto-method` places instance methods only, `obj-c:auto-class-method`
+class methods.
 
 **Categories.** A category is an item of its own, `Shape(Area)`, and its class
 lists it. Its methods are named as the class's, `Shape.area`. The members of
-a class extension, `@interface Shape ()`, are shown with the class's.
+a class extension, `@interface Shape ()`, are shown with the class's: if the class is not documented,
+neither are they. A method the class declares too is shown only there.
 
 **Doc comments** are read as those of C and C++ are, and:
 
@@ -1092,22 +1100,27 @@ a class extension, `@interface Shape ()`, are shown with the class's.
   a class its class is based on, or else that of a protocol. Categories are
   not looked at.
 
-**What is shown.** Instance variables are private or protected unless they are
-`@public`. The accessors of a property are items only if they are declared.
+**What is shown.** Instance variables are shown if they are `@public`, the
+others only with the setting `private`. The accessors of a property are items only if they are declared.
 Signatures leave out attributes and macros after a name, such as
 `NS_SWIFT_NAME(...)`. What `API_DEPRECATED("Use b.", ...)` or a `deprecated`
-attribute marks is shown as deprecated, with the reason. Methods that a macro
+attribute marks is shown as deprecated, with the reason if it is written there and not
+in a macro of your own. Methods that a macro
 of your own declares are not documented.
 
 **Apple's headers** are not needed. Without them, the plugin knows the common
 macros and types itself (`NS_ENUM`, `NSString`), and a warning names the
-headers it did not find. To have it read a framework's, say where they are with
-`-isysroot`, `-F` or `-isystem` in `obj_c_args`. `@import` needs `-fmodules`
-too.
+headers it did not find. While one is missing, other errors in your headers are
+not reported. To have it read a framework's, say where they are with
+`-isysroot`, `-F` or `-isystem` in `obj_c_args`. Outside of macOS, an SDK needs
+a target too: `["-isysroot", "/path/to/MacOSX.sdk", "-target",
+"arm64-apple-macos13"]`. `@import` needs `-fmodules`. Comments of headers found
+by `-isysroot` or `-isystem` are inherited only with
+`-fretain-comments-from-system-headers`.
 
 **Objective-C++.** In a header of the language `obj-cpp`, classes, protocols
 and categories are items of `obj-c`, and all else, its C too, is of `cpp`.
-Place the header once for each domain:
+If the header has something for both, place it once for each:
 
 ````md
 ```{obj-c:auto-header} kit/Trail.hh
@@ -1119,7 +1132,8 @@ Place the header once for each domain:
 
 Types in signatures and names in comments lead to the items of both. If both
 have an item of that name, that of the comment's own domain goes first. On a
-page, link to the C++ ones with roles of `cpp`.
+page, link to the C++ ones with roles of `cpp`: those of `obj-c` find only
+some.
 
 ### Installing libclang
 
