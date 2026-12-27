@@ -957,6 +957,21 @@ a doc comment is left out, as are explicit instantiations (`template struct
 Vec<int>;`), and one of a private template is private. A specialization of a
 function is an [overload](#api-documentation) of it.
 
+**Deprecated items.** What an attribute deprecates is shown as deprecated, with
+the reason, as if its comment had `\deprecated`:
+
+```cpp
+#define GEO_OLD(why) __attribute__((deprecated(why)))
+
+[[deprecated("Use `area(Shape)`.")]] double area(double, double);
+double area(Shape);
+GEO_OLD("Since 2.0.") void reset();
+```
+
+`__declspec(deprecated)` and macros that stand for such an attribute do the
+same. Of overloads, only those that have the attribute are marked. The
+signature leaves out the attribute, but not what else an attribute says.
+
 **A header's own comment.** The comment with `\file` documents the header:
 
 ```c
@@ -1135,8 +1150,8 @@ one declared first, and `Shape.count` in the settings is both. `obj-c:class-meth
 and `obj-c:instance-meth` find only one kind. `obj-c:auto-method` places
 instance methods only, `obj-c:auto-class-method` class methods.
 
-If there is no such method, `-[Shape name]` is the property `name`. In the
-settings it is the method and the property.
+If there is no such method, `-[Shape name]` is the property `name`, for
+`obj-c:meth` too. In the settings it is the method and the property.
 
 **Categories.** A category is an item of its own, `Shape(Area)`, and its class
 lists it. Its methods are named as the class's, `Shape.area`. The members of
@@ -1158,8 +1173,7 @@ neither are they. A method the class declares too is shown only there.
 others only with the setting `private`. The accessors of a property are items only if they are declared.
 Signatures leave out attributes and macros after a name, such as
 `NS_SWIFT_NAME(...)`. What `API_DEPRECATED("Use b.", ...)` or a `deprecated`
-attribute marks is shown as deprecated, with the reason if it is written there and not
-in a macro of your own. Methods that a macro
+attribute marks is shown as deprecated, with the reason if there is one. Methods that a macro
 of your own declares are not documented.
 
 **Apple's headers** are not needed. Without them, the plugin knows the common
