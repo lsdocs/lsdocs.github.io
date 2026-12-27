@@ -957,6 +957,20 @@ a doc comment is left out, as are explicit instantiations (`template struct
 Vec<int>;`), and one of a private template is private. A specialization of a
 function is an [overload](#api-documentation) of it.
 
+**What a macro declares.** A function, method, variable or typedef that a macro
+of your own declares is documented if there is a doc comment above the macro's
+use. If one use declares several, the comment is that of each:
+
+```cpp
+#define BINARY(name) int name(int a, int b)
+
+/** Adds. */
+BINARY(add);
+```
+
+This is the function `add`, shown as `int add(int a, int b)`. Without a comment
+it is left out. Classes, structs and enums from a macro always are.
+
 **Deprecated items.** What an attribute deprecates is shown as deprecated, with
 the reason, as if its comment had `\deprecated`:
 
@@ -1166,15 +1180,16 @@ neither are they. A method the class declares too is shown only there.
   as `\class` and `\fn` do.
 - `@abstract` and `@discussion` are read as `@brief` and `@details`.
 - A method or property without a comment shows that of the one it overrides in
-  a class its class is based on, or else that of a protocol. Categories are
-  not looked at.
+  a class its class is based on, or else that of a protocol, or else that of a
+  category of these classes.
 
 **What is shown.** Instance variables are shown if they are `@public`, the
 others only with the setting `private`. The accessors of a property are items only if they are declared.
 Signatures leave out attributes and macros after a name, such as
 `NS_SWIFT_NAME(...)`. What `API_DEPRECATED("Use b.", ...)` or a `deprecated`
-attribute marks is shown as deprecated, with the reason if there is one. Methods that a macro
-of your own declares are not documented.
+attribute marks is shown as deprecated, with the reason if there is one. Methods and
+properties that a macro of your own declares are documented if there is a doc
+comment above its use.
 
 **Apple's headers** are not needed. Without them, the plugin knows the common
 macros and types itself (`NS_ENUM`, `NSString`), and a warning names the
