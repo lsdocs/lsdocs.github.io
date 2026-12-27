@@ -641,7 +641,9 @@ except the links [apidoc-typescript](#apidoc-typescript) reads.
 
 Documents Python packages from their source code, without running or
 importing them: each module, class, function, method, property,
-attribute and type alias, with its signature and its docstring.
+attribute and type alias, with its signature and its docstring. Only
+[native extension modules](#native-extension-modules) are loaded, by a
+Python of yours.
 Docstrings are reStructuredText with Sphinx field lists; set
 `doc_format = "md"` for Markdown, and `doc_style = "google"` or
 `"numpy"` for those styles' sections.
@@ -694,10 +696,51 @@ It brings the `py` domain:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `paths` | (required to place items) | Packages (directories) and modules (`.py`, `.pyi`) to document, relative to the project directory; `{ path, doc_format, doc_style }` sets the syntax of the docstrings under a path. |
+| `paths` | (required to place items) | Packages (directories) and modules (`.py`, `.pyi`) to document, relative to the project directory; `{ path, doc_format, doc_style }` sets the syntax of the docstrings under a path, and `{ module }` names an [installed native module](#native-extension-modules). |
+| `python` | that of the environment lsdocs is installed in with pip | The Python that loads [native extension modules](#native-extension-modules): a command, or the path of an interpreter or an environment, relative to the project directory. `""` loads none. |
 
 It takes the [settings of every apidoc plugin](#api-documentation) too;
 its `doc_format` is `rst` and its `doc_style` is `sphinx`. The plugin SDK's [Python API](https://lsdocs.github.io/lsdocs-plugin-sdk/) is made by it.
+
+### Native extension modules
+
+A compiled module (`.pyd`, `.so`) has no source to read, so Python loads it,
+in a process of its own, and says what is in it:
+
+```toml
+# .config/lsdocs/python/settings.toml
+paths = ["src/geo", { module = "geo_native._core" }]
+python = ".venv"
+```
+
+What is documented depends on the files beside the module:
+
+| Files | What is documented |
+|---|---|
+| A `.py` file | That file, without loading the module. |
+| A stub (`.pyi`) | The stub, with the module's docstrings where it has none. |
+| Neither | The module, as Python sees it. |
+
+If a stub and its module differ (a function, class or property that the module
+does not have, or other parameters), a warning lists how, and only the stub is
+used.
+
+**Which Python.** `python` is a command, or the path of an interpreter or an
+environment. It has to be Python 3.11 or later, and one that can import the
+module. Without the setting, it is the Python of the environment that lsdocs
+is installed in with pip. A Python that is only on `PATH` is not taken, as
+loading a module runs the project's code; `python = ""` loads none. A module
+that cannot be loaded gives a warning, not an error.
+
+**Installed modules.** An entry `{ module = "geo_native._core" }` is a module
+Python can import but that has no file in the project, such as one a build
+installs into the environment.
+
+**Signatures** are those Python knows of a function, or those its docstring
+starts with, as pybind11, nanobind and Cython write them, with their overloads.
+A function with neither is shown as `f(...)`. A default that is an object is
+shown by its type (`style=InstanceOf[Style]`), and a member of an enum by its
+name (`color=Color.RED`).
 
 ## apidoc-typescript
 
