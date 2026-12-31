@@ -82,12 +82,40 @@ repo_url = "https://github.com/example/project"
 | `social` | `[]` | Footer links: `{ icon = "mail", link = "..." }`; `icon` is `link`, `mail`, `rss`, `chat` or `code`, else an image's path or URL. |
 | `footer` | `""` | The footer's text (HTML). |
 | `edit_url` | `""` | An edit-this-page link: a URL with `{path}` for the page's source path. Generated pages, such as the general index, get none. |
+| `toc_integrate` | `false` | On wide screens too, the page's table of contents is in the navigation, below the page, instead of in a column on the right. |
+| `toc_title_is_page_title` | `false` | The table of contents is titled with the page's title, instead of "On this page". |
 | `repo_url` | `""` | A link to the project's repository in the header, next to search. GitHub, GitLab, Codeberg and Bitbucket URLs get their mark, others a generic code icon. |
 
 The theme's stylesheets use cascade layers, so a stylesheet in
 `extra_css` overrides them without out-specifying them. Colors, fonts and
 sizes are `--lsd-` custom properties (`--lsd-primary`, `--lsd-bg`,
 `--lsd-font-text`, ...) that it can set.
+
+### The navigation menu
+
+On a screen too narrow for the navigation beside the page, the header's
+menu button opens it. The menu shows one list at a time. It opens at the
+list with the current page or, if that has pages below it, at the list of
+those:
+
+- A page with pages below it (a directory with an `index` page, say) is a
+  link to that page, with a chevron beside it that opens the list of the
+  pages below.
+- A group without a page of its own (a directory without an `index`, a
+  toctree's caption, a [group in `nav_children`](writing.md#front-matter))
+  opens its list, wherever its row is pressed.
+- The arrow at the top of a list goes back to the one above.
+
+On phones the page's table of contents is in the menu too: the list
+button beside the current page, or in the bar above the list of the pages
+below it, opens it. In the table of contents, an entry with API items below
+it, such as a class with methods, has a chevron that opens the list of them.
+On tablets the table of contents stays beside the page, unless
+`toc_integrate` is set.
+
+The menu needs no JavaScript. With it, the table of contents opens at the
+section being read, and Escape, or a link to a part of the page, closes the
+menu.
 
 ### Search
 
@@ -156,7 +184,10 @@ This replaces the default theme's footer:
 The blocks a theme offers are in its `templates/`; those of the built-in
 themes are under `plugins/render-html/themes/` in the lsdocs repository.
 The `default` theme's include `title`, `head`, `scripts`, `header`, `nav`,
-`toc`, `content`, `pager` and `footer`.
+`toc`, `content`, `pager` and `footer`. With `toc_integrate`, the block
+`nav` has the table of contents, and the theme's own block `toc` is empty: to
+change the table of contents, replace `nav`. A block `toc` of your own is
+shown as well.
 
 ## Writing a theme
 
@@ -201,7 +232,7 @@ rendered with `page.html`. A template sees:
 | `page.title`, `page.source`, `page.url` | The page's title, source path and output path. |
 | `page.root` | The relative path from the page to the site root. |
 | `page.metadata` | The page's metadata (front matter, and what plugins added). |
-| `page.nav` | The navigation, from `transform-nav`. |
+| `page.nav` | The navigation, from `transform-nav`. `page.nav["items"]` is a list of `title`, `source` (link to it with the filter `page_url`), `url` (the relative path of the source file), `current` (it is this page), `open` (it has entries below it, and this page is it or one of them) and `children` (more such entries). A group without a page has no `url` and no `source`. |
 | `page.toc` | The page's table of contents, from `transform-toc`: a list of `id`, `title`, `level` and `children`. An API item, or another [node that asks to be listed](../reference/document-tree.md#nodes-in-the-table-of-contents), has no `level`, and may have a `name` (its full name) and a `kind` (`function`, `class`, ...). |
 | `page.previous`, `page.next` | The neighboring pages (`title` and `source`). |
 | `page.canonical` | The page's absolute URL, when `site.base_url` is absolute (an `index.html` page's ends in its folder). |

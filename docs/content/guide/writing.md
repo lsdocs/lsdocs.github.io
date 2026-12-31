@@ -148,8 +148,22 @@ read:
 | `nav_title` | The title in the navigation. |
 | `nav_order` | Sort key among the pages of a directory; pages without one come after, by file name. |
 | `nav_exclude` | `true` leaves the page out of the navigation. |
-| `nav_children` | The pages below this one in the navigation, in order (source paths, relative to the page or, with a leading `/`, to the source directory). On the root `index` page, it makes the navigation follow these lists instead of the directories. |
+| `nav_children` | The pages below this one in the navigation, in order (source paths, relative to the page or, with a leading `/`, to the source directory). On the root `index` page, it makes the navigation follow these lists instead of the directories. An entry can also be a group with a title (see below). |
 | `sitemap` | `false` leaves the page out of the sitemap. |
+
+In `nav_children`, a group gives the pages it lists a title of their own in
+the navigation, without a page for it. It has a `title` and `children`,
+which can hold groups too. For example, on the root `index` page:
+
+```yaml
+nav_children:
+  - intro.md
+  - title: Guide
+    children: [guide/install.md, guide/themes.md]
+```
+
+A page is listed once, where it is first named. The lists of other pages
+are used only if the root `index` page has one.
 
 Every key is available to page templates as `page.metadata`. The host
 sets `generated: true` on pages a plugin generates (the general index,
