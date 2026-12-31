@@ -123,8 +123,9 @@ writes them). Its hooks run before the others that read what it makes.
   which `` :ref:`genindex` `` links to.
 - **Structure:** `toctree`, as a list of links to the pages it names and
   their sections. The pages a page's toctrees name become its children in
-  the navigation (`nav_children`, for transform-nav), and `:numbered:`
-  numbers their sections (`1.2. Title`).
+  the navigation (`nav_children`, for transform-nav), in a group titled by
+  the toctree's `:caption:` if it has one, and `:numbered:` numbers their
+  sections (`1.2. Title`).
 - **Roles:** `ref`, `doc` (to a page in any format), `numref`, `term`,
   `eq`, `any`, `download`, and the inline roles `abbr`, `command`, `dfn`,
   `file`, `guilabel`, `kbd`, `mailheader`, `makevar`, `manpage`,
@@ -1653,7 +1654,8 @@ names its section. Pages are ordered by `nav_order`, then file name;
 [front matter](../guide/writing.md#front-matter)). If the root `index`
 page lists its children in `nav_children` (as sphinx-addons does from
 toctrees), the navigation follows those lists instead of the
-directories.
+directories. A list can hold groups with a title, as those toctree
+captions make.
 
 It collects each page's entry and headings in the `nav-entries` and
 `nav-headings` collections, and the whole tree in `nav-tree`.
