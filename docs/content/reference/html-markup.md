@@ -63,6 +63,9 @@ class="lsd-linenos">` gutter before the `pre`, and paints the
 highlighted lines as a background gradient set in the figure's
 `--lsd-code-lines` property. Neither is part of `render-html`'s output.
 
+[Links in code](document-tree.md#links-in-code) are `a` elements in the
+`code`, highlighted or not.
+
 When `transform-highlight` knew the language, the `pre` is its own: `<pre
 class="highlight"><code class="language-rust">...</code></pre>`, with
 tokens in `<span class="hl-...">`s (the default theme colors them).
@@ -115,11 +118,34 @@ color names, such as `primary` or `danger`), `data-outline` and
 
 ## API items
 
-The API documentation framework wraps each documented item in
-`<div class="lsd-api-item" data-kind="function" data-scope="pkg.name">`:
-`data-kind` is the item's kind (`function`, `class`, ...) and
-`data-scope` the qualified name of the item, when known. Its heading has
-the kind in `<em class="lsd-api-kind">`.
+An item of the API documentation (a function, a class, ...) is its
+signature, then everything about it, the items in it included:
+
+```html
+<div class="lsd-api-item" id="cpp.geo.Point" data-kind="struct" data-scope="geo::Point">
+<div class="lsd-api-signature"><pre class="highlight"><code
+    class="language-cpp">struct <span class="lsd-api-name">Point</span></code></pre>
+<a class="lsd-anchor" href="#cpp.geo.Point" aria-label="Link to this item">#</a></div>
+<div class="lsd-api-body">
+<p>A point in the plane.</p>
+<div class="lsd-api-item" ...>...</div>
+</div>
+</div>
+```
+
+| Markup | Meaning |
+|---|---|
+| `id` | Where links to the item lead. An item shown more than once has it in one place only. |
+| `data-kind` | The item's kind: `function`, `class`, ... |
+| `data-scope` | The item's qualified name, as its language writes it. |
+| `.lsd-api-signature` | One signature, or several that share the documentation below. Overloads documented one by one are more of these in the same item, each with its own `.lsd-api-body`. |
+| `.lsd-api-name` | The item's own name in the signature, in several elements if something else is inside it. |
+| `.lsd-anchor` | A link to the item itself, after its first signature. Not there without an `id`, or with `heading_anchors = false`. |
+| `.lsd-api-body` | The documentation, then the items inside this one. Not there if there is nothing below the signature. |
+| `.lsd-api-field` | A titled part of the documentation, its title in the first `p`. `data-name` says which: `parameters`, `type-parameters`, `returns`, `return-values`, `yields`, `raises`, `attributes`, `examples`, `see-also`, or `section` for one with a title of its own. |
+
+A signature is not a `figure.lsd-code` and has no copy button. The types
+in it are [links](#code).
 
 ## Footnotes
 
@@ -149,7 +175,7 @@ backlinks `lsd-backlinks`. With `html_tag` set, the element is that one
 (a `p`, `h2`, `section`, `aside` or `nav`); with an `id` attribute it has
 that id. An inline custom node (attribute `inline: true`) is a `span`, or
 its `html_tag` (`em`, `kbd`, `abbr`, `cite`, ...), with the same class scheme
-(`lsd-api-kind`, `lsd-abbreviation`, ...), the strings in its `classes`
+(`lsd-abbreviation`, ...), the strings in its `classes`
 attribute as further classes, and its `title`.
 
 A directive no plugin handled and its parser did not parse (an unknown

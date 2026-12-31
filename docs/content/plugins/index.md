@@ -217,9 +217,13 @@ only if that plugin is configured later).
 it is documented, by whatever name the source file imports it: in this
 project, or in another one whose inventory [ext-ref](#ext-ref) reads
 (Python's has `int` and `pathlib.Path`). A type documented nowhere is
-text, without a warning. The links are in the
-[document tree](../reference/document-tree.md#links-in-code);
-`render-html` does not show them yet.
+text, without a warning.
+
+**On the page.** What is said about an item, its members included, is
+indented below its signature. The page's table of contents lists the items
+by name, nested as they are on the page; one shown more than once is listed
+only where links to it lead. In the `default` theme, only the part of the
+list around what is being read is open, if the browser runs scripts.
 
 **Directives.** Each of a domain's constructs (a class, a function, a
 namespace, ...) has two directives:
@@ -1488,15 +1492,17 @@ Comments with `@factory`, `@topic`, `@example` or `@file` are not read, nor is
 
 Writes each page's table of contents as page data: the `toc` metadata, a
 list of `{ id, title, level, children }` entries for the page's sections
-(nested by heading level), which themes show. The sections in the doc
-comments of API items are listed too. A first section with a level
+(nested by heading level), which themes show. API items are listed too,
+among the sections they are in, and so are the sections in their doc
+comments; [another plugin's nodes](../reference/document-tree.md#nodes-in-the-table-of-contents)
+can be. A first section with a level
 1 heading is the page title and is not an entry. Pages with nothing to
 list get no `toc`.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `depth` | `3` | The deepest heading level listed. |
-| `inline` | `false` | Also insert a list of links to the sections into the page, after its first title (a `toc` node). Themes that show `toc` themselves leave it off. |
+| `depth` | `3` | The deepest heading level listed. API items are listed whatever it is. |
+| `inline` | `false` | Also insert a list of links to the sections into the page, after its first title (a `toc` node), without API items. Themes that show `toc` themselves leave it off. |
 
 ## transform-links
 
@@ -1672,7 +1678,7 @@ Writes each page as HTML with a theme, the theme's assets, and
 | `theme` | `"default"` | A built-in theme (`default` or `plain`), else a theme directory, relative to the project directory. |
 | `theme_settings` | none | The theme's settings: `theme_settings = { footer = "..." }`. Each must be one the theme declares, of the kind of its default. |
 | `overrides` | none | A directory, relative to the project directory, whose `templates/` and `assets/` replace or add to the theme's, file by file. |
-| `heading_anchors` | `true` | Add a `#` link to each heading with an id. |
+| `heading_anchors` | `true` | Add a `#` link to each heading and API item with an id. |
 | `sitemap` | `true` | Write `sitemap.xml`. |
 
 It reads the `versions` collection, written by the [versions](#versions)

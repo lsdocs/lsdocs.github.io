@@ -140,8 +140,55 @@ way, with an optional `pending_reference` for each type it names:
 ```
 
 What needs only the code reads `value`; a plugin that changes `value`
-changes or removes `children` too. `render-html` reads only `value`: its
-pages do not show these links yet.
+changes or removes `children` too. `render-html` puts the links into the
+highlighted code; if the text of `children` is not that of the code, it
+shows `children` as they are, without highlighting.
+
+## API items
+
+An item of the API documentation, placed or described by hand, is made of
+`custom` nodes that say what its parts are, whatever the output format:
+
+| Kind | Holds | Attributes |
+|---|---|---|
+| `api-item` | An `object_target`, if links to the item lead here; then one or more `api-signature`, each followed by an `api-body` if there is anything below it. | `name`, the qualified name as the language writes it (`geo::Point`); `scope`, the same as a list; `item_kind`; `domain`; `toc` ([below](#nodes-in-the-table-of-contents)). |
+| `api-signature` | One `code_block`: one signature, or several that share the documentation below. | `names`: where the item's own name is in the code, as a list of byte ranges `[start, end]`, the end not included. Missing if it is not there. |
+| `api-body` | The documentation; in the last one also a summary and the `api-item` of each member. | |
+| `api-field` | A titled part of the documentation: its title, then its content. | `name`: `parameters`, `type-parameters`, `returns`, `return-values`, `yields`, `raises`, `attributes`, `examples`, `see-also`, or `section` for one with a title of its own. |
+
+## Nodes in the table of contents
+
+[transform-toc](../plugins/index.md#transform-toc) lists the sections of a
+page, and any `custom` node that asks for it with a `toc` attribute. API
+items do; a plugin's own nodes can too:
+
+```json
+{
+  "type": "custom",
+  "kind": "exercise",
+  "attrs": {
+    "toc": {
+      "title": "Fractions",
+      "name": "Exercise 3: Fractions",
+      "kind": "exercise"
+    }
+  },
+  "children": [
+    { "type": "anchor", "id": "exercise-3" },
+    { "type": "paragraph", "children": [{ "type": "text", "value": "..." }] }
+  ]
+}
+```
+
+| Key | Means |
+|---|---|
+| `title` | What the entry shows. |
+| `name` | Optional. The full name. The `default` theme shows it when the pointer is on the entry. |
+| `kind` | Optional. What the node is. The `default` theme shows a badge with a letter for it. |
+
+The entry leads to the node's first child, which must be an `anchor` or an
+`object_target`. Without one, or without a `title`, the node is not listed,
+but what is in it is.
 
 ## Ids
 
