@@ -202,7 +202,7 @@ rendered with `page.html`. A template sees:
 | `page.root` | The relative path from the page to the site root. |
 | `page.metadata` | The page's metadata (front matter, and what plugins added). |
 | `page.nav` | The navigation, from `transform-nav`. |
-| `page.toc` | The page's table of contents, from `transform-toc`: a list of `id`, `title`, `level` and `children`. |
+| `page.toc` | The page's table of contents, from `transform-toc`: a list of `id`, `title`, `level` and `children`. An API item, or another [node that asks to be listed](../reference/document-tree.md#nodes-in-the-table-of-contents), has no `level`, and may have a `name` (its full name) and a `kind` (`function`, `class`, ...). |
 | `page.previous`, `page.next` | The neighboring pages (`title` and `source`). |
 | `page.canonical` | The page's absolute URL, when `site.base_url` is absolute (an `index.html` page's ends in its folder). |
 | `site.title`, `site.base_url` | From `lsdocs.toml`; in a versioned build, `base_url` ends in the version's folder. |
