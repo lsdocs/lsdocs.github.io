@@ -35,9 +35,9 @@ Any other value is a **theme directory**, relative to the project directory
 ### Browser support
 
 The `default` theme uses current CSS and JavaScript, with no fallbacks:
-CSS nesting, `light-dark()`, relative color syntax, `:has()`, import maps
-and module workers. Evergreen browsers of 2024 and later have all of
-them; older ones show a plainer page, or none of the theme's components.
+`light-dark()`, relative color syntax, `:has()`, import maps and module
+workers. Evergreen browsers of 2024 and later have all of them; older
+ones show a plainer page, or none of the theme's components.
 
 Search needs the site served over http or https: a page opened from
 `file://` cannot fetch the index or start the search worker. `lsdocs
@@ -191,7 +191,8 @@ This replaces the default theme's footer:
 ```
 
 The blocks a theme offers are in its `templates/`; those of the built-in
-themes are under `plugins/render-html/themes/` in the lsdocs repository.
+themes are under `crates/render-html/themes/` in the
+[lsdocs-render-html repository](https://github.com/lsdocs/lsdocs-render-html).
 The `default` theme's include `title`, `head`, `scripts`, `header`, `nav`,
 `toc`, `content`, `pager` and `footer`. With `toc_integrate`, the block
 `nav` has the table of contents, and the theme's own block `toc` is empty: to
@@ -211,6 +212,9 @@ my-theme/
     css/theme.css
     js/theme.js
 ```
+
+lsdocs compiles nothing in `assets/`. Write CSS and JavaScript there by
+hand, or have any tool write them, such as a Sass or TypeScript compiler.
 
 While writing a theme, `lsdocs serve` reloads it (restarting the
 plugins) when a file in its directory is edited, added or removed, and
