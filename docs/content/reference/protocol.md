@@ -107,6 +107,11 @@ or a renderer, and every `collection`, has a `format` (`name` and
 `markup`). A collection belongs to its format: a plugin keeps it by both
 names, as the requests of several formats come in any order.
 
+A format's name has lowercase letters, digits and `-`, and starts with a
+letter. A renderer whose format is one book says `pages: false`: its
+results need no output, and it writes the book in an `index` hook, from
+the entries its results have.
+
 ## Drawing nodes
 
 A plugin says in `defines.nodes` which markups it draws a kind in:
@@ -118,6 +123,11 @@ stand for it. What the plugin draws is in `raw` nodes of that markup, and
 the nodes between them, usually the node's children, are left to the
 renderer. If there are more nodes among those that plugins draw, lsdocs
 has them drawn before it answers.
+
+The answer also has what the plugins reported and the files they read. The
+renderer adds both to its own result (the SDKs do it), so that the page is
+made again when one of those files changes. A plugin may not send
+`host/render` or `host/parse` while it draws.
 
 ## Ordering
 
@@ -164,7 +174,8 @@ Two collections are lsdocs's own: `pages` (one entry per rendered page,
 which `index` and `audit` hooks read) and `files` (`{path, content}` entries
 lsdocs writes into the output directory). A file's content is bytes, or
 a path in the plugin's **stash**, a directory lsdocs gives each plugin
-for files too large to send. A `files` entry with `base: "outside"` is
+for files too large to send. It is the same for every format, so a file
+that differs between them needs a name of its own in each. A `files` entry with `base: "outside"` is
 written outside the build's output prefix (below).
 
 ## Output prefixes

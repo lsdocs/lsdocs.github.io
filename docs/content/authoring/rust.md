@@ -185,7 +185,10 @@ another plugin writes.
 **Files.** A hook writes output files as entries of `lsdocs_plugin_sdk::FILES`
 (`{path, content}`). For content too large to send, `ctx.stash().write(path, bytes)`
 writes it to the plugin's stash directory and returns the `File` to put
-in the entry; `ctx.stash().read(&file)` reads one back.
+in the entry; `ctx.stash().read(&file)` reads one back. The stash is the
+same for all [formats](../guide/formats.md): give a file that differs
+between them a name of its own in each, such as one with the format's
+name.
 
 ## Drawing nodes
 
