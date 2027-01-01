@@ -220,13 +220,14 @@ Each table of `admonitions` is a kind, named in lower-case letters, digits,
 
 | Key | Default | Meaning |
 |---|---|---|
-| `title` | the name, its first letter a capital | The title of an admonition that is given none. |
+| `title` | the kind's own, or made from a new kind's name ("Reading list") | The title of an admonition that is given none. |
 | `icon` | the theme's | An icon, named as the role `ii` names it. |
 | `color` | the theme's | A hex color, `rgb(...)` or the name of a CSS color. |
 | `override` | `false` | The kind exists already: change how it looks. |
 
 Without `override` the kind is new, and gets a directive of its name. Its
-argument is a title, and its options are `collapsible`, `class` and `name`:
+argument is a title, and its options are `collapsible` and `name` (`class` is
+accepted and ignored):
 
 ```md
 :::{reading-list} For the winter
@@ -241,7 +242,8 @@ error, so that no kind is changed by accident. With `override = true`,
 every admonition of the kind gets the title, icon and color, however it was
 written: as a directive, as an alert (`> [!NOTE]`) or in a doc comment. The
 directive itself stays as it was. The titles of `versionadded` and its like
-hold the version, so `title` does not change them.
+hold the version, so `title` does not change them. lsdocs does not check that
+the kind exists, so if nothing changes, look for a typo in the name.
 
 ## API documentation
 
@@ -1759,7 +1761,8 @@ Other plugins add stylesheets and scripts to every page through the
 `html-assets` collection: entries `{path: output-path, kind: "css" | "js"}`,
 which every page links in entry order: a `js` as `<script defer>` at the end
 of the head, a `css` as `<link rel="stylesheet">` after the theme's
-stylesheets and before the site's `extra_css`. The plugin that writes an entry writes its file too, to the `files` collection.
+stylesheets and before the site's `extra_css`. The plugin that writes an
+entry writes its file too, to the `files` collection.
 
 The [Themes guide](../guide/themes.md) covers choosing and setting up a
 theme, overrides and writing a theme.

@@ -79,7 +79,7 @@ repo_url = "https://github.com/example/project"
 | `logo`, `favicon` | `""` | Paths from the site root (files in the source directory are copied to the output), or URLs. |
 | `language` | `"en"` | The pages' `lang`, and the language of the theme's labels (English where it has none). |
 | `extra_css`, `extra_js` | `[]` | Stylesheets and scripts added to every page: paths from the site root, or URLs. |
-| `social` | `[]` | Footer links: `{ icon = "mail", link = "..." }`; `icon` is `link`, `mail`, `rss`, `chat` or `code`, an icon of a [pack](../plugins/index.md#icons) (`simple/mastodon`), else an image's path or URL. `title` is what shows on hover and what screen readers say, by default the icon's title ("Mastodon"). |
+| `social` | `[]` | Footer links: `{ icon = "mail", link = "..." }`; `icon` is `link`, `mail`, `rss`, `chat`, `code`, `github`, `gitlab`, `codeberg` or `bitbucket`, an icon of a [pack](../plugins/index.md#icons) (`simple/mastodon`), else an image's path or URL. `title` is what shows on hover and what screen readers say, by default the title of a pack's icon ("Mastodon"), else `icon` as written, so give an image one. |
 | `footer` | `""` | The footer's text (HTML). |
 | `edit_url` | `""` | An edit-this-page link: a URL with `{path}` for the page's source path. Generated pages, such as the general index, get none. |
 | `toc_integrate` | `false` | On wide screens too, the page's table of contents is in the navigation, below the page, instead of in a column on the right. |
@@ -90,7 +90,8 @@ The theme's stylesheets use cascade layers, so a stylesheet in
 `extra_css` overrides them without out-specifying them. Colors, fonts and
 sizes are `--lsd-` custom properties (`--lsd-primary`, `--lsd-bg`,
 `--lsd-font-text`, ...) that it can set. It comes after the stylesheets
-that plugins add, so it overrides those too.
+that plugins add, so a rule of the same selector overrides theirs, such as
+`.lsd-admonition[data-kind="note"]`.
 
 ### The navigation menu
 
