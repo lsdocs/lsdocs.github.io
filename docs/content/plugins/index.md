@@ -1816,8 +1816,8 @@ replace one block:
 {% block footer %}<footer>Our footer</footer>{% endblock %}
 ```
 
-The default theme needs a 2024-era evergreen browser (CSS nesting,
-`light-dark()`, relative color syntax, `:has()`, import maps and module
+The default theme needs a 2024-era evergreen browser
+(`light-dark()`, relative color syntax, `:has()`, import maps and module
 workers; no fallbacks), and its search needs the site served over http
 or https, not `file://`.
 
