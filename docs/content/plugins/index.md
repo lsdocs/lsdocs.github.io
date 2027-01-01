@@ -66,7 +66,8 @@ Parses `.md` and `.markdown` files as MyST: CommonMark with tables, task
 lists, footnotes, definition lists, math, alerts and heading ids, plus
 YAML or TOML front matter (see [Writing pages](../guide/writing.md)), and
 MyST's syntax extensions: directives in ```` ```{name} ```` and
-`:::{name}` fences, `` {name}`text` `` roles and `(label)=` targets.
+`:::{name}` fences, `` {name}`text` `` roles and `(label)=` targets. The
+directives of [admonitions](../guide/writing.md#admonitions) are built in.
 Built on markdown-it.
 
 In API doc comments it also reads the markup of Doxygen or of JSDoc, as
@@ -114,7 +115,8 @@ writes them). Its hooks run before the others that read what it makes.
   `:start-after:`, `:end-before:` and the rest; the language defaults to
   the file's extension) and `highlight`.
 - **Notes:** `versionadded`, `versionchanged`, `deprecated`,
-  `versionremoved`, `seealso`, and `todo` / `todolist`.
+  `versionremoved`, `seealso`, and `todo` / `todolist`. All but `todolist`
+  take `:collapsible:` (see [Admonitions](../guide/writing.md#admonitions)).
 - **Content:** `only`, `centered`, `hlist`, `glossary`, `sectionauthor`,
   `codeauthor`, `acks`, `rubric` (with `:heading-level:`),
   `tabularcolumns` (ignored) and `math` with `:label:`.
@@ -163,7 +165,8 @@ the [apidoc plugins'](#api-documentation). Link shortcuts (Sphinx's
 ## extras
 
 Content features lsdocs adds of its own, neither docutils' nor Sphinx's,
-in reStructuredText and in Markdown alike. It has no settings.
+in reStructuredText and in Markdown alike. Its settings are for
+[admonitions](#admonitions).
 
 - **Content tabs:** a `tab-set` directive of `tab-item`s, each with its
   label as the argument (sphinx-design's names; its `sync-group`,
@@ -175,6 +178,70 @@ in reStructuredText and in Markdown alike. It has no settings.
   as content (sphinx-design's names). `color`, `outline`, `align`,
   `expand` and `tooltip` are used; `click-parent`, `shadow` and the class
   options are accepted and ignored. Themes draw them as buttons.
+- **Icons:** the role `ii`; see [Writing pages](../guide/writing.md#icons).
+- **Admonitions** of a site's own.
+
+### Icons
+
+| Names start with | Pack | License |
+|---|---|---|
+| `material/` | [Material Design Icons](https://pictogrammers.com/library/mdi/) | Apache-2.0 |
+| `octicons/` | [Octicons](https://primer.style/octicons/); the name ends in the size it is drawn for, `git-branch-16` | MIT |
+| `fontawesome/solid/`, `fontawesome/regular/`, `fontawesome/brands/` | [Font Awesome Free](https://fontawesome.com/search?ic=free) | CC-BY-4.0 |
+| `simple/` | [Simple Icons](https://simpleicons.org/), the marks of brands | CC0-1.0 |
+
+The packs are part of lsdocs: nothing is downloaded, and a page asks no other
+site for an icon. The icons that pages use are written once, to
+`_assets/icons.<hash>.css`.
+
+- That file names the packs it has icons of, with their licenses, which is the
+  credit that Font Awesome's license asks for.
+- Some of Simple Icons' brands have a license of their own, a few of them for
+  non-commercial use only; the file names it beside the icon. A brand's owner
+  may have rules for its mark too. Whether your site may show one is yours to
+  check.
+
+### Admonitions
+
+```toml
+# .config/lsdocs/extras/settings.toml
+[admonitions.reading-list]
+icon = "material/library"
+color = "#2b9b46"
+
+[admonitions.note]
+override = true
+title = "Aside"
+icon = "images/pencil.svg"
+```
+
+Each table of `admonitions` is a kind, named in lower-case letters, digits,
+`-` and `_`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `title` | the name, its first letter a capital | The title of an admonition that is given none. |
+| `icon` | the theme's | An icon, named as the role `ii` names it. |
+| `color` | the theme's | A hex color, `rgb(...)` or the name of a CSS color. |
+| `override` | `false` | The kind exists already: change how it looks. |
+
+Without `override` the kind is new, and gets a directive of its name. Its
+argument is a title, and its options are `collapsible`, `class` and `name`:
+
+```md
+:::{reading-list} For the winter
+:collapsible: open
+
+- *The Mythical Man-Month*
+:::
+```
+
+A name that is taken (`note`, `seealso`, another plugin's directive) is an
+error, so that no kind is changed by accident. With `override = true`,
+every admonition of the kind gets the title, icon and color, however it was
+written: as a directive, as an alert (`> [!NOTE]`) or in a doc comment. The
+directive itself stays as it was. The titles of `versionadded` and its like
+hold the version, so `title` does not change them.
 
 ## API documentation
 
@@ -1690,9 +1757,9 @@ site's `base_url` is absolute.
 
 Other plugins add stylesheets and scripts to every page through the
 `html-assets` collection: entries `{path: output-path, kind: "css" | "js"}`,
-which every page links in entry order, just before `</head>`, a `css` as
-`<link rel="stylesheet">`, a `js` as `<script defer>`. The plugin that
-writes an entry writes its file too, to the `files` collection.
+which every page links in entry order: a `js` as `<script defer>` at the end
+of the head, a `css` as `<link rel="stylesheet">` after the theme's
+stylesheets and before the site's `extra_css`. The plugin that writes an entry writes its file too, to the `files` collection.
 
 The [Themes guide](../guide/themes.md) covers choosing and setting up a
 theme, overrides and writing a theme.

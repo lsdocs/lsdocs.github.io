@@ -28,7 +28,7 @@ a `source`, the file's index in that list. The JSON Schema is `schema/doctree/do
 | `table_row` | `header` | `table_cell`s. |
 | `table_cell` | `colspan`, `rowspan` (left out for 1), `header` (a header cell outside a header row, such as a stub column) | Inlines or blocks. |
 | `thematic_break` | | |
-| `admonition` | `kind` (`note`, `warning`, ...), `title` | Blocks. |
+| `admonition` | `kind` (`note`, `warning`, ...), `title` (left out: the renderer makes one from the kind), `collapsible` (`open` or `closed`, how it starts; left out: it does not fold) | Blocks. |
 | `definition_list` | | `definition_term`s, each followed by `definition_description`s. |
 | `footnote_definition` | `label` | Blocks. |
 | `figure` | `id`, `width` (a CSS length), `align` (`left`, `center`, `right`) | An image (or other content), then an optional `caption`. |

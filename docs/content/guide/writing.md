@@ -28,6 +28,8 @@ Markdown is CommonMark with the common extensions:
   > Notes, tips, warnings and the like.
   ```
 
+  (see [Admonitions](#admonitions) for those with a title, or that fold);
+
 - explicit heading ids: `## Install {#setup}`.
 
 Raw HTML is passed through to the HTML output.
@@ -67,6 +69,8 @@ it handles. A `{name}` fence no plugin handles is reported with a
 warning and shown as written (its name, argument, options and content, in
 a warning box), and an unknown role stays text and code.
 
+### Tabs
+
 Content in tabs is a `tab-set` directive of `tab-item`s, each with its
 label as the argument (the `extras` plugin). Tab sets are linked: choosing a
 label in one shows it in every tab set of the page that has it.
@@ -98,6 +102,108 @@ Python's way.
 ```
 ``````
 ```````
+
+### Admonitions
+
+An admonition is a directive named as its kind: `attention`, `caution`,
+`danger`, `error`, `hint`, `important`, `note`, `tip` or `warning`. The
+directive `admonition` takes a title as its argument, and a kind as its
+`:class:`. Sphinx's `seealso`, `todo` and notes of versions are the
+`sphinx-addons` plugin's, and a site can
+[add its own, or change the look of these](../plugins/index.md#admonitions).
+
+With `:collapsible:` the reader can fold an admonition by its title. It
+starts open if the option says `open`, and folded if it says anything else
+or nothing. (In Sphinx, nothing means open.)
+
+```````{tab-set}
+``````{tab-item} Markdown
+`````md
+```{tip}
+:collapsible: open
+
+Press the title to fold this.
+```
+
+```{admonition} For the curious
+:class: note
+:collapsible: closed
+
+This starts folded.
+```
+`````
+``````
+``````{tab-item} reStructuredText
+```rst
+.. tip::
+   :collapsible: open
+
+   Press the title to fold this.
+
+.. admonition:: For the curious
+   :class: note
+   :collapsible: closed
+
+   This starts folded.
+```
+``````
+```````
+
+They look like this:
+
+```{tip}
+:collapsible: open
+
+Press the title to fold this.
+```
+
+```{admonition} For the curious
+:class: note
+:collapsible: closed
+
+This starts folded.
+```
+
+Folding needs no JavaScript. A link to something in a folded admonition opens
+it, and all are open in print.
+
+### Icons
+
+The role `ii` (the `extras` plugin) is an icon in a line of text, in its
+color and size: {ii}`material/library` {ii}`octicons/git-branch-16`
+{ii}`fontawesome/solid/star` {ii}`simple/rust`. Its text is the name of the
+icon: the pack, a slash, and the icon's name in the pack.
+
+```````{tab-set}
+``````{tab-item} Markdown
+```md
+{ii}`material/library` Further reading, {ii}`written in Rust <simple/rust>`
+and {ii}`images/logo.svg`.
+```
+``````
+``````{tab-item} reStructuredText
+```rst
+:ii:`material/library` Further reading, :ii:`written in Rust <simple/rust>`
+and :ii:`images/logo.svg`.
+```
+``````
+```````
+
+- Screen readers pass over an icon, which is right if the text beside it says
+  the same. Where the icon stands alone, give it a title, with the name
+  in `<...>`: it is read out, and shown on hover.
+- A name that ends in `.svg` is a file of yours, relative to the directory
+  of `lsdocs.toml`. It is drawn in one color, so an image in several is
+  better an image.
+- An icon that does not exist is a warning.
+- The id of a heading has the names of its icons in it
+  (`material-library-further-reading`). Give the heading an id or a label of
+  its own to keep links short.
+
+[The packs](../plugins/index.md#icons) says where to look names up, and which
+licenses the icons have.
+
+### Buttons
 
 A button is a `button-link` directive (to a URL or a page's path) or a
 `button-ref` (to a page by its name, with or without its extension, or
