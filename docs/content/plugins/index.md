@@ -1858,9 +1858,9 @@ also has what the settings are for.
 |---|---|---|
 | `title` | the site's | The title of the book. |
 | `author` | none | Its author, on the title page. |
-| `file` | from the title | The name of the main file, without `.tex`. |
+| `file` | from the title | The name of the main file, without `.tex`; `book` if the title has letters that are not ASCII. |
 | `paper` | `"a4"` | `a4`, `a5`, `b5`, `letter`, `legal` or `executive`. |
-| `contents_depth` | `3` | How many levels the table of contents has; `1` is the chapters alone. |
+| `contents_depth` | `3` | How many levels the table of contents has, up to 6; `1` is the chapters alone. |
 | `numbering` | `true` | Whether chapters and sections have numbers. |
 | `preamble` | none | A file of your own LaTeX, relative to the project directory. |
 | `warn_raw` | `true` | Whether raw HTML, which a book cannot show, is a warning. |

@@ -22,7 +22,8 @@ cd site-latex
 latexmk -xelatex My-docs.tex
 ```
 
-The main file is named after the title. Beside it are `lsdocs.sty`, which says
+The main file is named after the title, or `book.tex` if that has letters that
+are not ASCII; the setting `file` gives it another name. Beside it are `lsdocs.sty`, which says
 how everything looks, the text of the pages in `pages/`, and the images in
 `images/`.
 
@@ -83,7 +84,9 @@ Chinese:
 
 A character that neither font has is printed as its number, like `[U+2705]`,
 and TeX's log has a warning. For a book in another script, set the main font:
-letters that join, as those of Arabic do, need it.
+letters that join, as those of Arabic do, need it, with the name of the
+script (`\setmainfont{Amiri}[Script=Arabic]`). Text from right to left is not
+laid out so yet.
 
 ## What a book cannot show
 
@@ -94,6 +97,8 @@ letters that join, as those of Arabic do, need it.
   a PNG. For any other image the alternative text is shown, with a warning.
 - **Formulas** go to TeX as they are written. One that only KaTeX or MathJax
   understands stops the compilation with an error.
+- **A cell of a table** that is taller than the paper does not go on to the
+  next page.
 - **Tabs** come one after another, each below its label, and an admonition that
   folds is open.
 
