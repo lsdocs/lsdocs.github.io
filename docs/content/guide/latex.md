@@ -23,9 +23,9 @@ latexmk -xelatex My-docs.tex
 ```
 
 The main file is named after the title, or `book.tex` if that has letters that
-are not ASCII; the setting `file` gives it another name. Beside it are `lsdocs.sty`, which says
-how everything looks, the text of the pages in `pages/`, and the images in
-`images/`.
+are not ASCII; the setting `file` gives it another name. Beside it are
+`lsdocs.sty`, which says how everything looks, the text of the pages in
+`pages/`, and the images in `images/`.
 
 ## What you need
 
