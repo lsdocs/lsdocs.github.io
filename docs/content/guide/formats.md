@@ -15,7 +15,8 @@ lsdocs build --format html,pdf   # both, at the same time
 
 A format comes from a plugin that renders it: the first one in
 `lsdocs.toml` that does. The built-in `render-html` renders `html`, the
-only format of the built-in plugins. A name that no configured plugin
+only format of the built-in plugins; `pdf` stands here for the format of a
+plugin you add. A name that no configured plugin
 renders is an error, which lists those there are, and nothing is built.
 
 `lsdocs build version` takes `--format` too. `lsdocs serve` and `lsdocs
@@ -46,6 +47,9 @@ published by accident.
 
 A build deletes the files that the last build of the same format wrote and
 this one did not. It leaves those of other formats, and your own, alone.
+
+In [versioned docs](versions.md), every format's files go into the folder of
+the version. The list of versions and the aliases are about the website only.
 
 ## Content for one format
 
