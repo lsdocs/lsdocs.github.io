@@ -52,6 +52,7 @@ or `npm install -g <npm package>` (or `npx`):
 | `lsdocs-transform-nav` | `lsdocs-transform-nav` | `lsdocs-transform-nav` | `@lsdocs/transform-nav` |
 | `lsdocs-transform-toc` | `lsdocs-transform-toc` | `lsdocs-transform-toc` | `@lsdocs/transform-toc` |
 | `lsdocs-render-html` | `lsdocs-render-html` | `lsdocs-render-html` | `@lsdocs/render-html` |
+| `lsdocs-render-latex` | `lsdocs-render-latex` | `lsdocs-render-latex` | `@lsdocs/render-latex` |
 | `lsdocs-versions` | `lsdocs-versions` | `lsdocs-versions` | `@lsdocs/versions` |
 
 Where one package holds two executables, running one without installing
@@ -1846,6 +1847,26 @@ their plain relative names.
 
 The body's classes and data attributes (`lsd-admonition`, `lsd-code`, ...)
 are listed in the [HTML markup reference](../reference/html-markup.md).
+
+## render-latex
+
+Writes the whole project as one book in LaTeX, for XeLaTeX and LuaLaTeX:
+`lsdocs build --format latex`. See [A book in LaTeX](../guide/latex.md), which
+also has what the settings are for.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `title` | the site's | The title of the book. |
+| `author` | none | Its author, on the title page. |
+| `file` | from the title | The name of the main file, without `.tex`; `book` if the title has letters that are not ASCII. |
+| `paper` | `"a4"` | `a4`, `a5`, `b5`, `letter`, `legal` or `executive`. |
+| `contents_depth` | `3` | How many levels the table of contents has, up to 6; `1` is the chapters alone. |
+| `numbering` | `true` | Whether chapters and sections have numbers. |
+| `preamble` | none | A file of your own LaTeX, relative to the project directory. |
+| `warn_raw` | `true` | Whether raw HTML, which a book cannot show, is a warning. |
+
+It reads `nav-tree` ([transform-nav](#transform-nav) writes it) for the order
+of the book.
 
 ## versions
 

@@ -21,6 +21,8 @@ Python, JavaScript, or any language that can read and write MessagePack.
   class of your source, without writing them.
 - [Output formats](guide/formats.md): build something other than a website,
   or several formats at once.
+- [A book in LaTeX](guide/latex.md): one document of the whole project, for
+  a PDF.
 - [Themes](guide/themes.md): choose and set up the look of the HTML
   output.
 - [Built-in plugins](plugins/index.md): the plugins that ship with lsdocs

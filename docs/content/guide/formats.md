@@ -8,16 +8,17 @@ nav_order: 6
 lsdocs makes a website unless you name another format:
 
 ```sh
-lsdocs build                     # html
-lsdocs build --format pdf        # a PDF, and no website
-lsdocs build --format html,pdf   # both, at the same time
+lsdocs build                       # html
+lsdocs build --format latex        # a book, and no website
+lsdocs build --format html,latex   # both, at the same time
 ```
 
 A format comes from a plugin that renders it: the first one in
-`lsdocs.toml` that does. The built-in `render-html` renders `html`, the
-only format of the built-in plugins; `pdf` stands here for the format of a
-plugin you add. A name that no configured plugin
-renders is an error, which lists those there are, and nothing is built.
+`lsdocs.toml` that does. Two built-in plugins are renderers: `render-html`
+renders `html`, and `render-latex` renders `latex`, a
+[book for XeLaTeX or LuaLaTeX](latex.md). `pdf` stands below for the format
+of a plugin you add. A name that no configured plugin renders is an error,
+which lists those there are, and nothing is built.
 
 `lsdocs build version` takes `--format` too. `lsdocs serve` and `lsdocs
 lint` are about the website.
