@@ -1,6 +1,6 @@
 ---
 title: Themes
-nav_order: 6
+nav_order: 7
 ---
 
 # Themes
@@ -278,6 +278,33 @@ readers; `class="..."` gives it a class. Your stylesheet says its size and
 color (`width: 1em; fill: currentColor`). An icon that does not exist is an
 error. `{% if name is pack_icon %}` tells a name of one from, say, the path
 of an image.
+
+### Drawing nodes
+
+Tabs, buttons and icons are drawn by the plugin they come from (`extras`).
+A theme draws such a node its own way with a template
+`templates/nodes/<kind>.html`, and so does a site, in its
+[overrides](#overrides):
+
+```jinja
+{# templates/nodes/button.html #}
+<div class="my-button" data-color="{{ attrs.color }}">{{ content }}</div>
+```
+
+`<kind>` is that of the `custom` node, without `custom:`: `tab-set`,
+`tab-item`, `button`, `icon`, or that of another plugin. The template sees:
+
+| Name | What |
+|---|---|
+| `attrs` | The node's attributes. The plugin that makes it documents them. |
+| `content` | What is in the node, as HTML. |
+| `page.source` | The page's source path. |
+| `theme`, `lsdocs` | As in `page.html`. |
+
+The filters and functions above work in it too. The plugin is not asked
+to draw that kind then.
+
+### Stylesheets of plugins
 
 The comment `<!--lsd-plugin-css-->` in the page's head says where the
 stylesheets that plugins add go: after the theme's, and before those of the

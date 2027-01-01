@@ -185,7 +185,57 @@ another plugin writes.
 **Files.** A hook writes output files as entries of `lsdocs_plugin_sdk::FILES`
 (`{path, content}`). For content too large to send, `ctx.stash().write(path, bytes)`
 writes it to the plugin's stash directory and returns the `File` to put
-in the entry; `ctx.stash().read(&file)` reads one back.
+in the entry; `ctx.stash().read(&file)` reads one back. The stash is the
+same for all [formats](../guide/formats.md): give a file that differs
+between them a name of its own in each, such as one with the format's
+name.
+
+## Drawing nodes
+
+A plugin that makes a `custom` node says how it looks
+(see [Draw a node](index.md#draw-a-node)) with a `Draw` for its kind:
+
+```rust
+use lsdocs_plugin_sdk::doctree::{Custom, Node};
+use lsdocs_plugin_sdk::draw::{Draw, Drawing};
+use lsdocs_plugin_sdk::protocol::{Defines, NodeDefinition};
+use lsdocs_plugin_sdk::{Context, Plugin, PluginResult};
+
+/// `custom:keys`: its children, as keys of a keyboard.
+struct Keys;
+
+impl Draw for Keys {
+    async fn draw(
+        &self,
+        node: &Custom,
+        out: &mut Drawing,
+        _ctx: &Context,
+    ) -> PluginResult<Option<Vec<Node>>> {
+        let mut nodes = vec![out.raw("<kbd>")];
+        nodes.extend(node.children.iter().cloned());
+        nodes.push(out.raw("</kbd>"));
+        Ok(Some(nodes))
+    }
+}
+
+let plugin = Plugin::new("keys", "1.0.0")
+    .defines(|_| Defines {
+        nodes: vec![NodeDefinition {
+            name: "custom:keys".into(),
+            ..NodeDefinition::default()
+        }],
+        ..Defines::default()
+    })
+    .draw("keys", &["html"], Keys);
+```
+
+`out.format()` is the format, for a kind drawn in several markups. `None`
+leaves the node to the renderer. `lsdocs_plugin_sdk::html::escape` escapes
+text for HTML.
+
+A hook that is for some formats only says so with `formats(&["html"])`, and
+one whose result depends on the format with `reads_format()`; `ctx.format()`
+then has it.
 
 ## Parsers and renderers
 
@@ -194,7 +244,8 @@ in the entry; `ctx.stash().read(&file)` reads one back.
   `parse(params, ctx)`, which gets the file's `source` path and `text`
   and returns a `ParseResult` (the document and diagnostics).
 - `Renderer`: `formats()` and `render`, returning the output bytes and
-  their file extension. `reads()` and `writes()` name the collections it
+  their file extension. The document it gets has what plugins draw in the
+  place of their nodes, and `ctx.drawn_files()` are the files that names. `reads()` and `writes()` name the collections it
   reads (complete before it renders) and writes to.
 
 The `Context` gives the project (`ctx.project()`: its directory and

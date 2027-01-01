@@ -19,6 +19,8 @@ Python, JavaScript, or any language that can read and write MessagePack.
   give you.
 - [Generating API pages](guide/api-pages.md): a page for each module or
   class of your source, without writing them.
+- [Output formats](guide/formats.md): build something other than a website,
+  or several formats at once.
 - [Themes](guide/themes.md): choose and set up the look of the HTML
   output.
 - [Built-in plugins](plugins/index.md): the plugins that ship with lsdocs
@@ -46,6 +48,8 @@ Python, JavaScript, or any language that can read and write MessagePack.
    navigation tree, ...).
 6. The **renderer** writes each document; then hooks write site-wide
    files such as a sitemap or an inventory.
+
+A build of several [formats](guide/formats.md) does steps 5 and 6 for each.
 
 Because every parser produces the same tree, hooks and renderers
 work with every source format.

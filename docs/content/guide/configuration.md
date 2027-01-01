@@ -64,7 +64,7 @@ see [Versioned docs](versions.md).
 | Key | Default | Meaning |
 |---|---|---|
 | `source_dir` | `"docs"` | The directory holding the pages and other files. |
-| `output_dir` | `"site"` | The directory the site is written to. |
+| `output_dir` | `"site"` | The directory the site is written to, and the files of [other formats](formats.md). |
 
 The environment variables `LSDOCS_SOURCE_DIR`, `LSDOCS_OUTPUT_DIR` and
 `LSDOCS_BASE_URL` override these settings, and the command-line flags
@@ -81,8 +81,8 @@ The HTML theme is not chosen here but in render-html's settings
 ## `[[plugins]]`
 
 Each entry adds a plugin. **Order matters**: the first parser that takes
-a file's extension parses it, the first renderer renders the site, and
-and hooks of the same stage and priority run in the order their plugins
+a file's extension parses it, the first renderer of a
+[format](formats.md) renders it, and hooks of the same stage and priority run in the order their plugins
 are listed. Each hook's stage and priority come first, so the order of
 the list only breaks ties (`lsdocs build --graph` prints the order).
 

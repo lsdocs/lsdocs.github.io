@@ -78,6 +78,7 @@ output.
 |---|---|
 | `@plugin.parse(extensions=["txt"], directives=..., roles=...)` | Parsing; return the document, or `{"document", "diagnostics"}`. `directives` and `roles`: what the format builds in. |
 | `@plugin.hook(id, scope=..., stage=..., reads=[...], writes=[...])` | A hook: `Scope.DOCUMENT` (once per document; return the document, or `{"document", "metadata", "entries", "diagnostics"}`) or `Scope.PROJECT` (once; return `{"entries", "documents", "diagnostics"}`). `priority=` orders it within its stage: 0 to 999, lower first, `Priority.NORMAL` (500) by default; `Priority.FIRST`, `EARLY`, `LATE` and `LAST` name 100, 300, 700 and 900. |
+| `@plugin.draw(kind, markups=["html"])` | How a node kind looks (see [Drawing nodes](#drawing-nodes)). |
 | `@plugin.render(formats=["html"], reads=..., writes=...)` | Rendering; return a `str` or `bytes`. `reads` and `writes`: the collections the renderer uses. |
 
 A hook declares what it reads and writes, always (`[]` for nothing):
@@ -121,6 +122,30 @@ Files go into the site as entries of `FILES` (`{"path", "content"}`,
 `content` being `{"bytes": data}` or what `ctx.stash.write(path, data)`
 returns); rendered pages arrive in `PAGES`, for `index` and `audit` hooks.
 
+## Drawing nodes
+
+A plugin that makes a `custom` node says how it looks
+(see [Draw a node](index.md#draw-a-node)):
+
+```python
+plugin.defines(nodes=["custom:keys"])
+
+@plugin.draw("keys", markups=["html"])
+def keys(params, ctx):
+    return ["<kbd>", *params["node"].get("children", []), "</kbd>"]
+```
+
+`params` also has the `format` (`name` and `markup`) and the document's
+`source` path. Return `None` to leave the node to the renderer, or
+`{"nodes", "files", "diagnostics", "dependencies"}` to add the files that
+the nodes name and those the handler read. `html.escape` escapes text.
+
+A hook that is for some formats only says so with `formats=["html"]`, and
+one whose result depends on the format has `FORMAT` in its `reads`;
+`ctx.format` then has it.
+
+## Concurrency and settings
+
 Handlers may be `async def`; coroutines share one event loop. Handlers run
 one at a time unless `Plugin("x", "1.0", max_concurrency=8)` lets more
 overlap. The context has `ctx.project` (directory and source files) and
@@ -152,7 +177,7 @@ def shout(params, ctx):
 
 `lsdocs_plugin.testing` calls handlers in-process, as lsdocs would
 (`testing.hook_document`, `testing.hook_project`, `testing.parse`,
-`testing.render`; `collections=` and `stash=` deliver entries and set the
+`testing.render`, `testing.draw`; `collections=` and `stash=` deliver entries and set the
 stash), and `testing.run(plugin, documents)` runs every hook, delivering
 collections between them:
 

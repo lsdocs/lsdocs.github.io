@@ -106,6 +106,30 @@ whether nobody reads one it writes. Files go into the site as entries of
 `ctx.stash.write(path, data)` returns); rendered pages arrive in
 `PAGES`, for `index` and `audit` hooks.
 
+## Drawing nodes
+
+A plugin that makes a `custom` node says how it looks
+(see [Draw a node](index.md#draw-a-node)):
+
+```js
+plugin.defines({ nodes: ['custom:keys'] })
+
+plugin.draw({ kind: 'keys', markups: ['html'] }, ({ node }) => [
+  '<kbd>', ...(node.children ?? []), '</kbd>',
+])
+```
+
+The handler also gets the `format` (`name` and `markup`) and the document's
+`source` path. It returns nothing to leave the node to the renderer, or
+`{ nodes, files, diagnostics, dependencies }` to add the files that the
+nodes name and those it read. Escape the text you write yourself.
+
+A hook that is for some formats only says so with `formats: ['html']`, and
+one whose result depends on the format has `FORMAT` in its `reads`;
+`ctx.format` then has it.
+
+## Settings
+
 `configFiles: ['acme/{name}/settings.toml']` names the files the plugin
 reads its settings from, under the site's `.config/` (`{name}` is its
 name in `lsdocs.toml`); they are read when the session starts, and
@@ -116,7 +140,8 @@ parse.
 
 `@lsdocs/plugin/testing` calls handlers in-process, as lsdocs would:
 `parse(plugin, source, text)`, `hookDocument(plugin, id, document)`,
-`hookProject(plugin, id)` and `render(plugin, document)`, each returning
+`hookProject(plugin, id)`, `render(plugin, document)` and
+`draw(plugin, nodes)`, each returning
 the result and the events the handler sent (`collections` and `stash` in
 the options deliver entries and set the stash). `run(plugin, documents)`
 runs every hook, delivering collections between them.
