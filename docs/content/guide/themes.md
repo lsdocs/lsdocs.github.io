@@ -157,8 +157,7 @@ is remembered.
 One with [`:collapsible:`](writing.md#admonitions) has a chevron at the end
 of its title, and its title folds it. The `plain` theme shows the browser's
 own marker. Icons and colors come from the theme, unless the
-[settings of `extras`](../plugins/index.md#admonitions) have others; `plain`
-shows their colors only.
+[settings of `extras`](../plugins/index.md#admonitions) have others.
 
 ### Buttons
 
