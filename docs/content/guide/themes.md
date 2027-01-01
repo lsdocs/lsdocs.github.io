@@ -62,7 +62,7 @@ logo = "images/logo.svg"
 favicon = "images/favicon.png"
 extra_css = ["css/site.css"]
 social = [
-    { icon = "code", link = "https://example.com/repo" },
+    { icon = "simple/mastodon", link = "https://example.social/@project" },
     { icon = "mail", link = "mailto:docs@example.com" },
 ]
 footer = "Copyright 2026 Example"
@@ -79,7 +79,7 @@ repo_url = "https://github.com/example/project"
 | `logo`, `favicon` | `""` | Paths from the site root (files in the source directory are copied to the output), or URLs. |
 | `language` | `"en"` | The pages' `lang`, and the language of the theme's labels (English where it has none). |
 | `extra_css`, `extra_js` | `[]` | Stylesheets and scripts added to every page: paths from the site root, or URLs. |
-| `social` | `[]` | Footer links: `{ icon = "mail", link = "..." }`; `icon` is `link`, `mail`, `rss`, `chat` or `code`, else an image's path or URL. |
+| `social` | `[]` | Footer links: `{ icon = "mail", link = "..." }`; `icon` is `link`, `mail`, `rss`, `chat`, `code`, `github`, `gitlab`, `codeberg` or `bitbucket`, an icon of a [pack](../plugins/index.md#icons) (`simple/mastodon`), else an image's path or URL. `title` is what shows on hover and what screen readers say, by default the title of a pack's icon ("Mastodon"), else `icon` as written, so give an image one. |
 | `footer` | `""` | The footer's text (HTML). |
 | `edit_url` | `""` | An edit-this-page link: a URL with `{path}` for the page's source path. Generated pages, such as the general index, get none. |
 | `toc_integrate` | `false` | On wide screens too, the page's table of contents is in the navigation, below the page, instead of in a column on the right. |
@@ -89,7 +89,9 @@ repo_url = "https://github.com/example/project"
 The theme's stylesheets use cascade layers, so a stylesheet in
 `extra_css` overrides them without out-specifying them. Colors, fonts and
 sizes are `--lsd-` custom properties (`--lsd-primary`, `--lsd-bg`,
-`--lsd-font-text`, ...) that it can set.
+`--lsd-font-text`, ...) that it can set. It comes after the stylesheets
+that plugins add, so a rule of the same selector overrides theirs, such as
+`.lsd-admonition[data-kind="note"]`.
 
 ### The navigation menu
 
@@ -149,6 +151,13 @@ Tabs come from the `tab-set` and `tab-item` directives of the
 `extras` plugin. Tab sets whose items have the same labels are
 linked: choosing a label in one chooses it in the others, and the choice
 is remembered.
+
+### Admonitions
+
+One with [`:collapsible:`](writing.md#admonitions) has a chevron at the end
+of its title, and its title folds it. The `plain` theme shows the browser's
+own marker. Icons and colors come from the theme, unless the
+[settings of `extras`](../plugins/index.md#admonitions) have others.
 
 ### Buttons
 
@@ -259,8 +268,20 @@ they are. A script cannot be rewritten: it gets asset URLs from a
 template (`asset()`, for example in a `data-` attribute) or the import
 map.
 
+The function `pack_icon("material/library")` gives the SVG of an icon of a
+[pack](../plugins/index.md#icons), to stand in the page, hidden from screen
+readers; `class="..."` gives it a class. Your stylesheet says its size and
+color (`width: 1em; fill: currentColor`). An icon that does not exist is an
+error. `{% if name is pack_icon %}` tells a name of one from, say, the path
+of an image.
+
+The comment `<!--lsd-plugin-css-->` in the page's head says where the
+stylesheets that plugins add go: after the theme's, and before those of the
+site. In a page without it they go at the end of the head.
+
 ```jinja
 <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+<!--lsd-plugin-css-->
 {{ asset_importmap() }}
 <script type="module" src="{{ asset('js/theme.js') }}"></script>
 ```

@@ -81,7 +81,44 @@ tokens in `<span class="hl-...">`s (the default theme colors them).
 
 `data-kind` is the admonition's kind: `note`, `warning`, `tip` and the
 others the parsers make, and Sphinx's `versionadded`, `deprecated`,
-`seealso` and `todo`. The title is its own, or the kind with a capital.
+`seealso` and `todo`, or a site's own. The title is its own, or made from the
+kind ("Reading list" for `reading-list`).
+
+One that folds is a `details`, with `open` if it starts so:
+
+```html
+<details class="lsd-admonition" data-kind="note" open>
+<summary class="lsd-admonition-title">Note</summary>
+...
+</details>
+```
+
+The `extras` plugin sets a kind's color and icon as `--lsd-kind` and
+`--lsd-kind-icon` (an image, for `mask`) on
+`.lsd-admonition[data-kind="..."]`. Set defaults for them there and use them
+in the theme's stylesheet.
+
+## Icons
+
+The role `ii` (the `extras` plugin) becomes an empty element with the CSS
+variable that holds the icon's SVG, and the icon's width over its height:
+
+```html
+<span class="lsd-ii" style="--lsd-ii: var(--lsd-ii-material-library); --lsd-ii-ratio: 1" aria-hidden="true"></span>
+```
+
+With a title it has `role="img" aria-label="..." title="..."` in place of
+`aria-hidden`. A theme draws it, as a mask over the text's color, say:
+
+```css
+.lsd-ii {
+  display: inline-block;
+  height: 1em;
+  width: calc(1em * var(--lsd-ii-ratio));
+  background: currentColor;
+  mask: var(--lsd-ii) center / contain no-repeat;
+}
+```
 
 ## Tabs
 
