@@ -18,7 +18,7 @@ small codec of your own) and four things:
    version, your plugin's name and version, and its capabilities:
 
    ```json
-   {"protocol_version": "0.10.0",
+   {"protocol_version": "0.11.0",
     "plugin": {"name": "txt-parser", "version": "1.0.0"},
     "capabilities": {"parse": {"extensions": ["txt"]}}}
    ```
@@ -56,7 +56,7 @@ by its `id`. A collection is a data item with its entries' shape:
 A hook that writes it returns its entries under `entries`
 (`{"html-assets": [{"path": "_x/x.css", "kind": "css"}]}`); a plugin that
 reads it gets the whole collection in a `collection` request
-(`{"name", "entries"}`) before the first hook that reads it.
+(`{"name", "entries", "format"}`) before the first hook that reads it.
 
 Keep stdout for the protocol: write logs to stderr.
 

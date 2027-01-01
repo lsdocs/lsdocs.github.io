@@ -14,7 +14,8 @@ output. A plugin takes part in any of these:
 - A **hook** changes documents or gathers data from them. A `document`
   hook runs once per document; a `project` hook runs once, when
   everything it reads is complete, and may generate documents.
-- A **renderer** turns each document into an output file.
+- A **renderer** turns each document into an output file of its
+  [format](../guide/formats.md).
 
 Each hook runs in a **stage**. The stages run in this order, and each
 is a barrier: no hook of a stage starts on any document until every
@@ -107,10 +108,45 @@ A directive or role a plugin defines reaches it as a `directive` or
 `role` node, with its name, argument, options and content as written.
 What has no node type of its own is a `custom` node with a `kind` and
 free-form `attrs`: a hook can turn a `mermaid` directive into a `custom`
-node of kind `mermaid`, and a renderer can draw it. A hook reads the
+node of kind `mermaid`, and [say how it looks](#draw-a-node). A hook reads the
 items it looks at, such as `{"node": "heading"}` or
 `{"directive": "mermaid"}`: lsdocs sends it only documents containing
 one.
+
+## Draw a node
+
+No renderer knows a `custom` node of your plugin. It shows its children,
+and warns about one that has none. So a plugin that makes a node also
+draws it: it defines the kind, and gives a function that returns what
+stands for a node of it in a markup, such as `html`. That is a list of
+text in that markup, which goes to the output as it is, and of nodes, which
+the renderer draws as any other. The node's children are usually among
+them, so that a link or a picture in the node needs no work of yours.
+
+Escape what you write into the text: an attribute may hold `<` or `"`. For
+a markup you do not draw, or a node you leave alone, the children are
+shown. A theme of `render-html` may have
+[a template](../guide/themes.md#drawing-nodes) for the kind, which is then
+used in place of your drawing.
+
+The pages for [Rust](rust.md#drawing-nodes),
+[Python](python.md#drawing-nodes) and [JavaScript](node.md#drawing-nodes)
+have an example.
+
+## Formats
+
+A build may make several [formats](../guide/formats.md) at once. Hooks run
+for each, and a collection holds the entries of one format. Two things in a
+hook's declaration are about them:
+
+- `formats`: the formats the hook runs for, if not all. A hook that writes
+  a file for websites, such as a sitemap, is for `html`.
+- The data item for the format, among what it reads: for a hook whose
+  result depends on the format, which it may then ask for. lsdocs may use
+  the result of any other hook for several formats, so it runs once.
+
+Keep what your hook finds in collections, not in variables of the
+plugin: requests for several formats come in any order.
 
 ## What lsdocs does for you
 

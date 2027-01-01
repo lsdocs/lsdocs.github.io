@@ -66,9 +66,11 @@ highlighted lines as a background gradient set in the figure's
 [Links in code](document-tree.md#links-in-code) are `a` elements in the
 `code`, highlighted or not.
 
-When `transform-highlight` knew the language, the `pre` is its own: `<pre
+When `transform-highlight` knew the language, the `pre` is `<pre
 class="highlight"><code class="language-rust">...</code></pre>`, with
-tokens in `<span class="hl-...">`s (the default theme colors them).
+its tokens in `<span class="hl-...">`s (the default theme colors them): a
+class for each part of a token's scope, so `storage.type.rust` is
+`hl-storage hl-type hl-rust`.
 
 ## Admonitions
 
@@ -122,7 +124,9 @@ With a title it has `role="img" aria-label="..." title="..."` in place of
 
 ## Tabs
 
-`tab-set` and `tab-item` directives (the `extras` plugin) become a custom
+`tab-set` and `tab-item` directives (the `extras` plugin, which draws this
+and the buttons and icons below, unless a theme
+[draws them itself](../guide/themes.md#drawing-nodes)) become a custom
 element with one panel per tab:
 
 ```html

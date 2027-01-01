@@ -137,7 +137,7 @@ writes them). Its hooks run before the others that read what it makes.
 | Setting | Default | Meaning |
 |---|---|---|
 | `file_access` | `true` | Let `literalinclude` read files. A page is transformed again when a file it read changes. |
-| `tags` | `[]` | Tags `only` expressions test, besides `html`. |
+| `tags` | `[]` | Tags `only` expressions test, besides those of the [format](../guide/formats.md#content-for-one-format). |
 | `todo_include_todos` | `false` | Show todos. |
 | `numfig` | `false` | Number figures, tables and code blocks with a caption, for `numref`. |
 | `numfig_format` | Sphinx's | `{ figure = "Fig. %s", table = "Table %s", code-block = "Listing %s" }` |

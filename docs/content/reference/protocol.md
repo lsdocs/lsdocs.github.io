@@ -18,8 +18,8 @@ with JSON Schemas for every message in `schema/` (also served here, under
 
 The protocol is at **`0.10.0`**, a semver version. lsdocs and a plugin
 work together when their versions are compatible as Cargo's caret
-requirements are: before 1.0, the same `0.MINOR` (`0.10.0` and `0.10.3`,
-not `0.11.0`), since a minor version may break; from 1.0 on, the same
+requirements are: before 1.0, the same `0.MINOR` (`0.11.0` and `0.11.3`,
+not `0.12.0`), since a minor version may break; from 1.0 on, the same
 major version, whose changes only add fields and features older peers
 can ignore.
 
@@ -28,12 +28,14 @@ can ignore.
 | Method | From | Purpose |
 |---|---|---|
 | `initialize` | lsdocs | Starts the session: the project (with its output directory, `project.output_dir`, and any version request, `project.versioning`), the site, where its `.config/` is and the plugin's stash directory in; protocol version, capabilities and the settings files read out. |
-| `initialized` | lsdocs | Notification, once every plugin has started: the collections this plugin writes that no configured plugin reads (`unread`), so it can skip them, and, when plugins declared output prefixes, the whole prefix (`output_prefix`) and the site as built (`site`, its `base_url` ending in the prefix). Requests follow. |
+| `initialized` | lsdocs | Notification, once every plugin has started: the collections this plugin writes that no configured plugin reads (`unread`), so it can skip them, and, when plugins declared output prefixes, the whole prefix (`output_prefix`) and the site as built (`site`, its `base_url` ending in the prefix), and, for a renderer, the node kinds that plugins draw (`drawn`, by markup). Requests follow. |
 | `parse` | lsdocs | A file's path and text in, a document out. |
 | `hook/document` | lsdocs | One hook on one document: the document (and the metadata it reads) in, the changed document, metadata and collection entries out. |
 | `hook/project` | lsdocs | One hook, once, after everything it reads is complete: collection entries, new documents and diagnostics out. |
 | `collection` | lsdocs | A complete collection, sent once to each plugin that reads it, before the first hook or render that reads it. |
 | `render` | lsdocs | A document in, the output bytes (and any collection entries) out. |
+| `draw` | lsdocs | Nodes of the kinds the plugin draws in, what stands for each out (see "Drawing nodes" below). |
+| `host/render` | plugin | A renderer's request: nodes that plugins draw in, what stands for each out. |
 | `host/parse` | plugin | Text and a file extension in (optionally a parser's name, a fragment context and where the text comes from), the document or fragment that parser makes out. |
 | `command` | lsdocs | Runs one of the plugin's commands: its name, the arguments as given and the user's working directory in, the exit code out. Sent only over the `pipe` transport, after `initialized`, to a plugin started for it. |
 | `shutdown`, `exit` | lsdocs | Ends the session. |
@@ -46,14 +48,14 @@ can ignore.
 |---|---|
 | `parse.extensions` | The file extensions the plugin parses. |
 | `parse.builtins` | The directives and roles its format builds in, with their syntax. Another plugin that defines one of these names replaces it only with `override: true`. |
-| `hooks` | The hooks the plugin runs: each one's `id`, `scope` (`document` or `project`), `stage` (`generate`, `draft`, `edit`, `layout`, then after render `index` and `audit`; each a barrier: a hook starts only once every hook of every earlier stage has finished on every document), its `priority` within the stage (0–999, lower first, default 500, left out at the default), and the data items it `reads` and `writes`. lsdocs orders every configured plugin's hooks by stage, then priority, then config order (see "Ordering" below). |
-| `render.formats` | The output formats it writes. |
+| `hooks` | The hooks the plugin runs: each one's `id`, `scope` (`document` or `project`), `stage` (`generate`, `draft`, `edit`, `layout`, then after render `index` and `audit`; each a barrier: a hook starts only once every hook of every earlier stage has finished on every document), its `priority` within the stage (0–999, lower first, default 500, left out at the default), the data items it `reads` and `writes`, and the `formats` it runs for, if not all. lsdocs orders every configured plugin's hooks by stage, then priority, then config order (see "Ordering" below). |
+| `render.formats` | The output formats it writes: each one's `name`, its `markup` when that is another (`typst` for `pdf`), `separate` when its files go to a directory of their own, and `pages: false` when documents do not become a file each. |
 | `render.reads`, `render.writes` | The collections its renderer reads (complete before it renders) and writes. |
 | `max_concurrency` | How many requests it handles at once. |
 | `cache` | That its results may be cached, and a key for any other input. |
 | `output_prefix` | A folder the whole build is written under, such as a version (`2.1`); see "Output prefixes" below. |
 | `commands` | The command-line tools it offers, each a `name` (lowercase letters, digits and `-`) and a one-line `summary`; run as `lsdocs <name> [args...]` (see [Plugin commands](../guide/configuration.md#plugin-commands)). A plugin that offers commands supports the `pipe` transport. |
-| `defines` | The node kinds, directives and roles it defines. Parsers make `directive` and `role` nodes of the directives and roles; a hook reads them as `directive` and `role` items (see "Syntax extensions" in the specification). |
+| `defines` | The node kinds, directives and roles it defines, and the markups it draws a node kind in (`draws`). Parsers make `directive` and `role` nodes of the directives and roles; a hook reads them as `directive` and `role` items (see "Syntax extensions" in the specification). |
 
 ## Data items
 
@@ -65,6 +67,7 @@ What a hook reads and writes is a list of data items:
 | `{"directive": "<name>"}`, `{"role": "<name>"}` | Directive or role nodes of that name; `"<domain>:*"` for a domain's roles. |
 | `{"metadata": "<key>"}` | A document metadata key. |
 | `{"collection": {"name": "...", "shape": ...}}` | A collection, with the shape of its entries. |
+| `{"format": {}}` | The output format. A hook whose result depends on it reads it; the result of one that does not may serve several formats. Read-only. |
 | `{"documents": {}}` | The documents themselves: a hook that writes it generates documents. Write-only: every hook from `draft` on is sent every page that has what it reads, generated ones included. |
 
 What a hook reads filters the documents it is sent (a document hook
@@ -94,6 +97,27 @@ A page generated in `generate` reaches every hook of the later stages. A
 project hook of a later stage before render may generate pages too: a
 **late page**, such as a general index, made from what the other pages
 hold. Every hook after it is sent the page; those before it are not.
+
+## Formats
+
+A build makes one [format](../guide/formats.md) or several at once. For
+each, the hooks run, the format's renderer renders the documents, and the
+`index` and `audit` hooks run, all in one session. Every request of a hook
+or a renderer, and every `collection`, has a `format` (`name` and
+`markup`). A collection belongs to its format: a plugin keeps it by both
+names, as the requests of several formats come in any order.
+
+## Drawing nodes
+
+A plugin says in `defines.nodes` which markups it draws a kind in:
+`{"name": "custom:button", "draws": ["html"]}`. While a renderer renders a
+document, it sends lsdocs the nodes of the kinds in `initialized.drawn`
+with `host/render`. lsdocs asks the plugins with `draw`, one request for
+each plugin, and the answer has, for each node, the list of nodes that
+stand for it. What the plugin draws is in `raw` nodes of that markup, and
+the nodes between them, usually the node's children, are left to the
+renderer. If there are more nodes among those that plugins draw, lsdocs
+has them drawn before it answers.
 
 ## Ordering
 
