@@ -1782,7 +1782,7 @@ contents as a drop-down menu.
 | `scheme` | `"auto"` | The color scheme until the reader picks one: `"auto"` (the system's), `"light"` or `"dark"`. |
 | `primary` | `"indigo"` | The header's and links' color: `red`, `pink`, `purple`, `deep-purple`, `indigo`, `blue`, `light-blue`, `cyan`, `teal`, `green`, `light-green`, `lime`, `yellow`, `amber`, `orange`, `deep-orange`, `brown`, `grey`, `blue-grey`, `black`, `white`, else any CSS color. |
 | `accent` | `"indigo"` | The color of hovered links and focus, from the same names (or a CSS color). |
-| `font_text`, `font_code` | `""` | Font family names for text and code; empty: the system's fonts. Nothing is downloaded: load a web font with `extra_css`. |
+| `font_text`, `font_code` | `"fontsource:Roboto@6.0.1"`, `"fontsource:Roboto Mono@6.0.1"` | The fonts of text and code: `fontsource:<family>@<version>`, which is downloaded once, the path of a stylesheet of the project with `@font-face` rules, `system`, or the name of a font that the reader has or `extra_css` loads. See [Fonts](../guide/themes.md#fonts). |
 | `logo`, `favicon` | `""` | The header's logo and the favicon: paths from the site root (files in the source directory are copied to the output), or URLs. |
 | `language` | `"en"` | The pages' `lang`, and of the theme's labels (English where it has none). |
 | `extra_css`, `extra_js` | `[]` | Stylesheets and scripts added to every page: paths from the site root, or URLs. |
@@ -1790,6 +1790,10 @@ contents as a drop-down menu.
 | `footer` | `""` | The footer's text (HTML). |
 | `edit_url` | `""` | An edit-this-page link: a URL with `{path}` for the page's source path, `"https://example.com/repo/edit/main/docs/{path}"`. Generated pages (`generated` metadata) get none. |
 | `repo_url` | `""` | A link to the project's repository in the header, with the GitHub, GitLab, Codeberg or Bitbucket mark by host, else a generic code icon. |
+
+`lsdocs fonts` lists the fonts of the site, and `lsdocs fonts update` writes
+their newest versions into the settings file (see
+[New versions](../guide/themes.md#new-versions)).
 
 `default` searches the site in the browser: the header's search button,
 or `/` or Ctrl+K, opens a dialog whose results (sections of pages,
@@ -1800,12 +1804,14 @@ front matter says `search: false` is left out.
 
 Its stylesheets use cascade layers, so a stylesheet in `extra_css`
 overrides them without having to out-specify them; its colors,
-fonts and sizes are `--lsd-` custom properties (`--lsd-primary`,
-`--lsd-bg`, `--lsd-font-text`, ...).
+fonts and sizes are `--lsd-` custom properties (`--lsd-bg`,
+`--lsd-border`, ...). Those of `primary`, `accent`, `font_text` and
+`font_code` are changed with these settings.
 
 A theme is a directory of `theme.toml`, whose `[settings]` table
-declares the theme's settings with their defaults (and `search = true`
-asks for a search index), `templates/`
+declares the theme's settings with their defaults (`search = true` asks
+for a search index, and `fonts` lists the settings that name a font),
+`templates/`
 ([minijinja](https://docs.rs/minijinja) templates; each page is rendered
 with `page.html`) and `assets/` (stylesheets, scripts and images, written
 to `_lsdocs/` with a hash of their contents in their names). A template
