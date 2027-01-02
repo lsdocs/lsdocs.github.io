@@ -88,12 +88,19 @@ repo_url = "https://github.com/example/project"
 
 The theme's stylesheets use cascade layers, so a stylesheet in
 `extra_css` overrides them without out-specifying them. Colors, fonts and
-sizes are `--lsd-` custom properties (`--lsd-bg`, `--lsd-border`, ...) that
-it can set. Use the settings for `primary`, `accent`, `font_text` and
-`font_code`: what they set wins over a stylesheet, unless that says
-`!important`. The stylesheet comes after those that plugins add, so a rule
-of the same selector overrides theirs, such as
-`.lsd-admonition[data-kind="note"]`.
+sizes are `--lsd-` custom properties (`--lsd-bg`, `--lsd-font-text`, ...)
+that it can set, also those that a setting gives a value. One that sets
+`--lsd-primary` sets `--lsd-primary-fg` too, the color of text on it:
+
+```css
+:root {
+  --lsd-primary: #ffd54f;
+  --lsd-primary-fg: #000;
+}
+```
+
+The stylesheet comes after those that plugins add, so a rule of the same
+selector overrides theirs, such as `.lsd-admonition[data-kind="note"]`.
 
 ### Fonts
 
@@ -351,8 +358,9 @@ font_body = "system"
 ```
 
 `fonts` lists the settings that name a font. Put that of the text first:
-pages load its main file early. Sites write them in the [forms above](#fonts), and a template sees the font's name,
-or an empty text for `system`:
+pages load its main file early. Sites write them in the
+[forms above](#fonts), and a template sees the font's name, escaped to stand
+between quotes in CSS, or an empty text for `system`:
 
 ```jinja
 <style>
