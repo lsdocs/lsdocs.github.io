@@ -95,8 +95,11 @@ laid out so yet.
   `warn_raw = false`.
 - **Images** are PNG, JPEG, PDF or SVG files of the project; an SVG is drawn as
   a PNG. For any other image the alternative text is shown, with a warning.
-- **Formulas** go to TeX as they are written. One that only KaTeX or MathJax
-  understands stops the compilation with an error.
+- **Formulas** go to TeX as they are written. A macro of the setting
+  [`math_macros`](writing.md#formulas), or a command that only KaTeX or MathJax
+  knows, stops the compilation with an error unless `preamble` defines it. So
+  does `\DeclareMathOperator` within a formula, which TeX takes only in
+  `preamble`.
 - **A cell of a table** that is taller than the paper does not go on to the
   next page.
 - **Tabs** come one after another, each below its label, and an admonition that

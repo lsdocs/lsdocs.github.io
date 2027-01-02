@@ -1748,6 +1748,8 @@ Writes each page as HTML with a theme, the theme's assets, and
 | Setting | Default | Meaning |
 |---|---|---|
 | `theme` | `"default"` | A built-in theme (`default` or `plain`), else a theme directory, relative to the project directory. |
+| `math` | `"mathml"` | How formulas are written: `"mathml"`, which browsers draw without a script, or `"source"`, the LaTeX between `\(` and `\)` or `\[` and `\]`, for a script such as MathJax. See [Formulas](../guide/writing.md#formulas). |
+| `math_macros` | none | LaTeX macros for every formula, in a table: `"\\R" = "\\mathbb{R}"`. The highest of `#1` to `#9` in one says how many arguments it has. |
 | `theme_settings` | none | The theme's settings: `theme_settings = { footer = "..." }`. Each must be one the theme declares, of the kind of its default. |
 | `overrides` | none | A directory, relative to the project directory, whose `templates/` and `assets/` replace or add to the theme's, file by file. |
 | `heading_anchors` | `true` | Add a `#` link to each heading and API item with an id. |
@@ -1782,7 +1784,7 @@ contents as a drop-down menu.
 | `scheme` | `"auto"` | The color scheme until the reader picks one: `"auto"` (the system's), `"light"` or `"dark"`. |
 | `primary` | `"indigo"` | The header's and links' color: `red`, `pink`, `purple`, `deep-purple`, `indigo`, `blue`, `light-blue`, `cyan`, `teal`, `green`, `light-green`, `lime`, `yellow`, `amber`, `orange`, `deep-orange`, `brown`, `grey`, `blue-grey`, `black`, `white`, else any CSS color. |
 | `accent` | `"indigo"` | The color of hovered links and focus, from the same names (or a CSS color). |
-| `font_text`, `font_code` | `"fontsource:Roboto@6.0.1"`, `"fontsource:Roboto Mono@6.0.1"` | The fonts of text and code: `fontsource:<family>@<version>`, which is downloaded once, the path of a stylesheet of the project with `@font-face` rules, `system`, or the name of a font that the reader has or `extra_css` loads. See [Fonts](../guide/themes.md#fonts). |
+| `font_text`, `font_code`, `font_math` | `"fontsource:Roboto@6.0.1"`, `"fontsource:Roboto Mono@6.0.1"`, `"fontsource:STIX Two Math@6.0.0"` | The fonts of text, code and formulas: `fontsource:<family>@<version>`, which is downloaded once, the path of a stylesheet of the project with `@font-face` rules, `system`, or the name of a font that the reader has or `extra_css` loads. See [Fonts](../guide/themes.md#fonts). |
 | `logo`, `favicon` | `""` | The header's logo and the favicon: paths from the site root (files in the source directory are copied to the output), or URLs. |
 | `language` | `"en"` | The pages' `lang`, and of the theme's labels (English where it has none). |
 | `extra_css`, `extra_js` | `[]` | Stylesheets and scripts added to every page: paths from the site root, or URLs. |
