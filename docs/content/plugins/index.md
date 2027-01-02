@@ -1804,9 +1804,8 @@ front matter says `search: false` is left out.
 
 Its stylesheets use cascade layers, so a stylesheet in `extra_css`
 overrides them without having to out-specify them; its colors,
-fonts and sizes are `--lsd-` custom properties (`--lsd-bg`,
-`--lsd-border`, ...). Those of `primary`, `accent`, `font_text` and
-`font_code` are changed with these settings.
+fonts and sizes are `--lsd-` custom properties (`--lsd-primary`,
+`--lsd-bg`, `--lsd-font-text`, ...).
 
 A theme is a directory of `theme.toml`, whose `[settings]` table
 declares the theme's settings with their defaults (`search = true` asks
