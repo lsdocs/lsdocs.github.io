@@ -69,10 +69,12 @@ rst-linter also runs on its own, as a [plugin command](configuration.md#plugin-c
 
 Results are cached in `.lsdocs-cache/` next to the configuration, so
 rebuilding unchanged pages is quick. `--no-cache` skips the cache, and
-what plugins keep in it (the API plugins, what they read from source code).
+what plugins keep in it (the API plugins, what they read from source code),
+but not what they downloaded, such as [fonts](themes.md#fonts).
 
 A build deletes the files the last build wrote to the output directory
-and this one did not (a page whose source is gone, an old theme asset).
+and this one did not (a page whose source is gone, an old theme asset),
+and the directories that are then empty.
 It knows them from `.lsdocs-cache/outputs.json`, which is kept with
 `--no-cache` too. Other files in the output directory are left alone.
 

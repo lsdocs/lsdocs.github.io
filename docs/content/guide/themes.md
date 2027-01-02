@@ -57,7 +57,7 @@ theme = "default"
 scheme = "auto"
 primary = "teal"
 accent = "deep-orange"
-font_text = "Inter"
+font_text = "fontsource:Inter@6.0.3"
 logo = "images/logo.svg"
 favicon = "images/favicon.png"
 extra_css = ["css/site.css"]
@@ -75,7 +75,7 @@ repo_url = "https://github.com/example/project"
 | `scheme` | `"auto"` | The color scheme until the reader picks one with the header's button: `"auto"` (the system's), `"light"` or `"dark"`. |
 | `primary` | `"indigo"` | The header's color and the links': a palette name (`red`, `pink`, `purple`, `deep-purple`, `indigo`, `blue`, `light-blue`, `cyan`, `teal`, `green`, `light-green`, `lime`, `yellow`, `amber`, `orange`, `deep-orange`, `brown`, `grey`, `blue-grey`, `black`, `white`), else any CSS color. |
 | `accent` | `"indigo"` | The color of hovered links and focus; the same names. |
-| `font_text`, `font_code` | `""` | Font family names; empty: the system's fonts. Nothing is downloaded: load a web font with `extra_css`. |
+| `font_text`, `font_code` | `"fontsource:Roboto@6.0.1"`, `"fontsource:Roboto Mono@6.0.1"` | The fonts of text and code: see [Fonts](#fonts). |
 | `logo`, `favicon` | `""` | Paths from the site root (files in the source directory are copied to the output), or URLs. |
 | `language` | `"en"` | The pages' `lang`, and the language of the theme's labels (English where it has none). |
 | `extra_css`, `extra_js` | `[]` | Stylesheets and scripts added to every page: paths from the site root, or URLs. |
@@ -88,10 +88,123 @@ repo_url = "https://github.com/example/project"
 
 The theme's stylesheets use cascade layers, so a stylesheet in
 `extra_css` overrides them without out-specifying them. Colors, fonts and
-sizes are `--lsd-` custom properties (`--lsd-primary`, `--lsd-bg`,
-`--lsd-font-text`, ...) that it can set. It comes after the stylesheets
-that plugins add, so a rule of the same selector overrides theirs, such as
+sizes are `--lsd-` custom properties (`--lsd-bg`, `--lsd-border`, ...) that
+it can set. Use the settings for `primary`, `accent`, `font_text` and
+`font_code`: what they set wins over a stylesheet, unless that says
+`!important`. The stylesheet comes after those that plugins add, so a rule
+of the same selector overrides theirs, such as
 `.lsd-admonition[data-kind="note"]`.
+
+### Fonts
+
+The theme comes with Roboto for text and Roboto Mono for code, in every
+weight, upright and italic. They are part of your site, so readers fetch them
+from nowhere else, and a build needs no network. Two settings choose others:
+
+```toml
+# .config/lsdocs/html/settings.toml
+[theme_settings]
+font_text = "fontsource:Inter@6.0.3"   # lsdocs downloads it, at this version
+font_code = "fonts/company-mono.css"   # your stylesheet, in the project
+```
+
+| Written | Is | Network |
+|---|---|---|
+| `fontsource:<family>@<version>` | A font of [Fontsource](https://fontsource.org), which has those of Google Fonts and more | the first build |
+| a path that ends in `.css` | A [stylesheet of yours](#a-font-of-your-own), relative to the project directory | none |
+| `system` | The fonts of the reader's system | none |
+| any other text | The name of a font that the reader has, or that a stylesheet in `extra_css` loads | none |
+
+For characters that a font lacks, the reader's system fonts are used.
+
+#### A font of Fontsource
+
+Write the family as Fontsource shows it, and the version of its package:
+"Package release" in the tab "About" of the family's page. Or write
+`fontsource:Inter` and run `lsdocs fonts update`, which adds the newest
+version. A build without a version is an error: a font changes only when you
+change that line.
+
+You get the variable font, with every weight, if the family has one, else its
+regular and bold, each with italics where the family has them. A browser
+fetches only the files with the characters that a page uses.
+
+The first build downloads the font to `.lsdocs-cache/fonts/`, and later ones
+take it from there, with `--no-cache` too. In CI, keep that directory between
+runs to download it once. A download that fails is an error. For builds that
+never use the network, keep the font in the project:
+
+1. Build once where there is a network.
+2. Copy the font's directory out of the cache, for example
+   `.lsdocs-cache/fonts/inter@6.0.3/` to `fonts/inter/`.
+3. Name its stylesheet: `font_text = "fonts/inter/inter.css"`.
+
+Neither of the two ways below updates such a copy.
+
+#### New versions
+
+`lsdocs fonts` lists the fonts of the site and says which have a newer version:
+
+```console
+$ lsdocs fonts
+font_text  Inter 6.0.2        6.0.3 is out
+font_code  Roboto Mono 6.0.1  shipped with the theme
+```
+
+`lsdocs fonts update` writes the newest versions into the settings file, and
+changes nothing else in it.
+
+With [Renovate](https://docs.renovatebot.com), a preset opens a pull request
+for each new version. Add it to the `extends` of your `renovate.json`:
+
+```json
+{
+  "extends": ["config:recommended", "github>lsdocs/lsdocs//renovate/fonts"]
+}
+```
+
+Fontsource does not say when a version came out, so Renovate's
+`minimumReleaseAge` does not apply to fonts.
+
+The theme's own fonts are updated with lsdocs, unless you write their line in
+your settings.
+
+#### A font of your own
+
+Write a stylesheet with an `@font-face` rule for each file of the font, and
+name the stylesheet in the setting:
+
+```css
+/* fonts/company-mono.css */
+@font-face {
+  font-family: "Company Mono";
+  src: url("company-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Company Mono";
+  src: url("company-mono-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+```
+
+The files are found relative to the stylesheet, in any format that browsers
+read, and are copied to the site. Neither they nor the stylesheet have to be
+in the source directory. All rules must be for one family: a second font is a
+second stylesheet. An `@import` is an error: write the rules into the
+stylesheet itself. A `url(...)` that is a full address, or begins with `/`,
+stays as it is, with a warning, and its file is not copied.
+
+#### Licenses
+
+Publishing a site passes its fonts on, so check that the license of a font
+allows that. The theme's fonts are under the SIL Open Font License. The
+license of a font from Fontsource is in the site beside its files. So is a
+file named `LICENSE` beside a stylesheet of yours, unless that is in the
+project directory itself, where `LICENSE` is the project's.
 
 ### The navigation menu
 
@@ -229,11 +342,28 @@ a search index.
 ```toml
 # theme.toml
 search = false
+fonts = ["font_body"]
 
 [settings]
 accent = "#06c"
 footer = ""
+font_body = "system"
 ```
+
+`fonts` lists the settings that name a font. Put that of the text first:
+pages load its main file early. Sites write them in the [forms above](#fonts), and a template sees the font's name,
+or an empty text for `system`:
+
+```jinja
+<style>
+  body { font-family: {% if theme.font_body %}"{{ theme.font_body }}", {% endif %}sans-serif; }
+</style>
+```
+
+`render-html` links the font's stylesheet
+[where those of plugins go](#stylesheets-of-plugins). A theme can ship fonts of Fontsource: a font in
+`assets/fonts/<id>@<version>/`, as it is in `.lsdocs-cache/fonts/`, is not
+downloaded, and is in a site only if a setting names it.
 
 `templates/` holds [minijinja](https://docs.rs/minijinja) templates
 (Jinja syntax, with `extends`, `block` and `include`). Every page is
