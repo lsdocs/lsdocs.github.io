@@ -204,8 +204,20 @@ id="fnref-1">1</a></sup>`. Consecutive definitions share one block:
 
 ## Math
 
-`<span class="lsd-math lsd-math-inline">\(...\)</span>`, or
-`lsd-math-display` with `\[...\]`, for client-side typesetting.
+A formula is MathML, with its LaTeX as an annotation that browsers do not
+show. One on its own line has `lsd-math-display` instead of `lsd-math-inline`,
+and the text of its `\tag`, if it has one, after the formula:
+
+```html
+<span class="lsd-math lsd-math-display"><math display="block"><semantics>
+  <msup><mi>x</mi><mn>2</mn></msup>
+  <annotation encoding="application/x-tex">x^2 \tag{1}</annotation>
+</semantics></math><span class="lsd-math-number">(1)</span></span>
+```
+
+A formula that could not be converted is a `<code class="lsd-math-source">`
+with its LaTeX in the `span`. With `math = "source"`, the `span` has `\(...\)`, or `\[...\]` on its
+own line, for a script.
 
 ## Other custom nodes
 

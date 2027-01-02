@@ -75,7 +75,7 @@ repo_url = "https://github.com/example/project"
 | `scheme` | `"auto"` | The color scheme until the reader picks one with the header's button: `"auto"` (the system's), `"light"` or `"dark"`. |
 | `primary` | `"indigo"` | The header's color and the links': a palette name (`red`, `pink`, `purple`, `deep-purple`, `indigo`, `blue`, `light-blue`, `cyan`, `teal`, `green`, `light-green`, `lime`, `yellow`, `amber`, `orange`, `deep-orange`, `brown`, `grey`, `blue-grey`, `black`, `white`), else any CSS color. |
 | `accent` | `"indigo"` | The color of hovered links and focus; the same names. |
-| `font_text`, `font_code` | `"fontsource:Roboto@6.0.1"`, `"fontsource:Roboto Mono@6.0.1"` | The fonts of text and code: see [Fonts](#fonts). |
+| `font_text`, `font_code`, `font_math` | `"fontsource:Roboto@6.0.1"`, `"fontsource:Roboto Mono@6.0.1"`, `"fontsource:STIX Two Math@6.0.0"` | The fonts of text, code and formulas: see [Fonts](#fonts). |
 | `logo`, `favicon` | `""` | Paths from the site root (files in the source directory are copied to the output), or URLs. |
 | `language` | `"en"` | The pages' `lang`, and the language of the theme's labels (English where it has none). |
 | `extra_css`, `extra_js` | `[]` | Stylesheets and scripts added to every page: paths from the site root, or URLs. |
@@ -105,14 +105,17 @@ selector overrides theirs, such as `.lsd-admonition[data-kind="note"]`.
 ### Fonts
 
 The theme comes with Roboto for text and Roboto Mono for code, in every
-weight, upright and italic. They are part of your site, so readers fetch them
-from nowhere else, and a build needs no network. Two settings choose others:
+weight, upright and italic, and STIX Two Math for
+[formulas](writing.md#formulas). They are part of your site, so readers fetch
+them from nowhere else, and a build needs no network. Three settings choose
+others:
 
 ```toml
 # .config/lsdocs/html/settings.toml
 [theme_settings]
 font_text = "fontsource:Inter@6.0.3"   # lsdocs downloads it, at this version
 font_code = "fonts/company-mono.css"   # your stylesheet, in the project
+font_math = "fontsource:Noto Sans Math@6.0.0"
 ```
 
 | Written | Is | Network |
@@ -123,6 +126,10 @@ font_code = "fonts/company-mono.css"   # your stylesheet, in the project
 | any other text | The name of a font that the reader has, or that a stylesheet in `extra_css` loads | none |
 
 For characters that a font lacks, the reader's system fonts are used.
+
+A font for formulas must be made for them: it has braces and roots of every
+height, which other fonts lack. With `font_math = "system"`, readers see the one
+of their system. Windows and macOS have one, phones may not.
 
 #### A font of Fontsource
 
@@ -154,8 +161,9 @@ Neither of the two ways below updates such a copy.
 
 ```console
 $ lsdocs fonts
-font_text  Inter 6.0.2        6.0.3 is out
-font_code  Roboto Mono 6.0.1  shipped with the theme
+font_text  Inter 6.0.2          6.0.3 is out
+font_code  Roboto Mono 6.0.1    shipped with the theme
+font_math  STIX Two Math 6.0.0  shipped with the theme
 ```
 
 `lsdocs fonts update` writes the newest versions into the settings file, and

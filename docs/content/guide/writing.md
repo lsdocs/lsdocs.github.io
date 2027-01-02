@@ -20,7 +20,7 @@ Markdown is CommonMark with the common extensions:
 - tables, task lists (`- [x] done`) and strikethrough;
 - footnotes (`text[^1]` and `[^1]: the note`);
 - definition lists (a term, then `: definition`);
-- math: `$x^2$` inline and `$$x^2$$` on its own line;
+- [formulas](#formulas): `$x^2$` inline and `$$x^2$$` on its own line;
 - alerts, which become admonitions:
 
   ```md
@@ -240,6 +240,68 @@ Get the code
 ```
 ``````
 ```````
+
+## Formulas
+
+A formula is written in LaTeX. The build turns it into MathML, which browsers
+draw by themselves, without a script:
+
+```````{tab-set}
+``````{tab-item} Markdown
+```md
+The area of a circle is $\pi r^2$, and
+
+$$\int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi}$$
+```
+``````
+``````{tab-item} reStructuredText
+```rst
+The area of a circle is :math:`\pi r^2`, and
+
+.. math::
+
+   \int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi}
+```
+``````
+```````
+
+The area of a circle is $\pi r^2$, and
+
+$$\int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi}$$
+
+Understood are most symbols of LaTeX and `amssymb`, fractions, roots, accents,
+arrows, colors, text, the alphabets such as `\mathbb`, and the environments
+`matrix` and its kinds, `array`, `cases`, `align`, `gather` and the like. Lines
+need no environment: `a &= b \\ &= c` is enough. The `\tag{1}` of a formula on
+its own line is shown at the right.
+
+What you write often can be a macro. One that is defined in a formula, with
+`\newcommand`, `\def` or `\DeclareMathOperator`, is for that formula. Those for
+every page are in the settings:
+
+```toml
+# .config/lsdocs/html/settings.toml
+[math_macros]
+"\\R" = "\\mathbb{R}"
+"\\norm" = "\\left\\| #1 \\right\\|"   # \norm{x}
+```
+
+A formula with a mistake, or with a command that lsdocs does not know, is a
+warning, and the page shows its LaTeX:
+
+```text
+warning[math]: guide/model.md:12:1: formula not typeset: unknown command `\ce`
+```
+
+Chemistry (`\ce`), units (`\SI`, `\qty`) and TeX's own programming (`\if`,
+`\let`) are not understood. For a site that needs them, `math = "source"` at
+the top of that settings file leaves every formula as it is for
+[MathJax](https://www.mathjax.org) or [KaTeX](https://katex.org), which you
+load from a [template of yours](themes.md#overrides).
+
+The font of formulas is [a setting of the theme](themes.md#fonts). A
+[LaTeX book](latex.md) has the formulas as you wrote them, without these
+macros: define them in its preamble as well.
 
 ## Front matter
 
